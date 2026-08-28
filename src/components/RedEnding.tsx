@@ -1,0 +1,111 @@
+import { motion } from 'motion/react';
+
+export function RedEnding() {
+  return (
+    <section
+      id="red-manifesto-section"
+      className="relative min-h-screen w-full bg-[#FF0000] flex flex-col z-10 overflow-hidden"
+    >
+      {/* 1. Centered Content */}
+      <div className="flex-1 flex flex-col items-center w-full pt-[80px] sm:pt-[100px] md:pt-[160px] lg:pt-[200px]">
+        <div className="flex flex-col items-center w-full px-6 sm:px-8 text-center z-20 relative max-w-[900px] mx-auto">
+          {/* a) Logo SVG -- white fill, 80x80, mb-12 with Motion reveal */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8, y: 20 }}
+            whileInView={{ opacity: 1, scale: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            className="mb-8 sm:mb-12"
+          >
+            <svg
+              width="80"
+              height="80"
+              viewBox="0 0 120 120"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-md mx-auto"
+            >
+              <path
+                fillRule="evenodd"
+                clipRule="evenodd"
+                d="M60 120C26.8629 120 0 93.1371 0 60V0C22.5654 0 42.2213 12.4569 52.4662 30.8691C38.4788 34.2089 28.0787 46.7902 28.0787 61.8006V63.1443C28.0787 79.9648 41.7146 93.6006 58.5353 93.6006H59.8789L59.8785 61.8006C59.8785 79.3633 74.1159 93.6006 91.6787 93.6006L91.6787 61.8006C91.6787 44.2783 77.5071 30.0661 60 30.0008L60 0H62.5352C94.2722 0 120 25.7279 120 57.4648V60C120 93.1371 93.1371 120 60 120Z"
+                fill="white"
+              />
+            </svg>
+          </motion.div>
+
+          {/* b) Mission statement */}
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+            className="font-manrope text-white text-[14px] sm:text-[16px] h-auto sm:h-[80px] md:h-[100px] w-full max-w-[400px] leading-[1.6] mb-[28px] sm:mb-[40px] uppercase tracking-wider mx-auto font-medium"
+          >
+            We built this platform with a single purpose to eliminate operational
+            chaos and restore balance to your daily business routine
+          </motion.p>
+
+          {/* c) Cursive signature */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            className="font-marck text-white text-[80px] sm:text-[100px] md:text-[120px] leading-none mb-[24px] sm:mb-[32px] select-none"
+          >
+            S.P.D
+          </motion.div>
+
+          {/* d) Two paragraphs (Title Case, font-light) */}
+          <motion.div
+            initial={{ opacity: 0, y: 25 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            className="font-manrope text-white leading-[1.6] mb-10 sm:mb-16 md:mb-24 w-full flex flex-col items-center font-light"
+          >
+            <p className="mb-[20px] sm:mb-[24px] text-[14px] sm:text-[16px] w-[400px] max-w-full text-center">
+              I Was Exhausted By Software That Demanded More Effort Than It
+              Actually Saved. That Is Why We Engineered An Autonomous Architecture
+              That Operates Silently In The Background.
+            </p>
+            <p className="text-[14px] sm:text-[16px] w-[400px] max-w-full text-center">
+              Your Business Should Serve Your Life, Not Consume It. Let Our
+              Algorithms Handle The Heavy Lifting, So You Can Focus On The Vision.
+            </p>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* 2. Bottom Video with Red Gradient Blend & Attached Visual */}
+      <div className="relative w-full shrink-0 overflow-hidden">
+        {/* 100px gradient overlay at the top of the video fades from #FF0000 to transparent */}
+        <div className="absolute top-0 left-0 w-full h-[100px] bg-gradient-to-b from-[#FF0000] to-transparent z-10 pointer-events-none" />
+
+        <div className="relative w-full max-w-4xl mx-auto flex flex-col items-center justify-center">
+          {/* Cloudinary Video with Native Aspect Ratio */}
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            poster="/create_things.png"
+            className="w-full h-auto block object-contain mx-auto"
+          >
+            <source
+              src="https://res.cloudinary.com/daklr2whx/video/upload/v1778602552/track-video_2_s9lp53.mp4"
+              type="video/mp4"
+            />
+            {/* Attached Graphic fallback */}
+            <img
+              src="/create_things.png"
+              alt="Create the things you wish existed"
+              className="w-full max-w-md h-auto block object-contain mx-auto py-8"
+            />
+          </video>
+        </div>
+      </div>
+    </section>
+  );
+}
