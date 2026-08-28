@@ -1,20 +1,47 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# NOIR — Future Forward AI Automations & Systems
 
-# Run and deploy your AI Studio app
+> Autonomous n8n workflows, programmatic AI ads, and immersive 3D digital architecture.
 
-This contains everything you need to run your app locally.
+## Overview
+NOIR is an elite AI automation agency engineering self-operating business infrastructure:
+- **Instant AI Voice Calling & Qualification (n8n)**: Sub-15s lead follow-up with automated phone calls and CRM sync.
+- **WhatsApp & Gemini Autonomous Chatbots**: 24/7 client management, appointment scheduling, and rehab tracking (saved 25+ hrs/week).
+- **Programmatic AI Ad Generation & Scaling**: Generative visual hooks, realistic UGC avatars, and automated budget rebalancing.
+- **3D Websites & Conversion Architecture**: High-speed, WebGL-powered 3D digital platforms.
+- **Machine Learning Tooling**: Production applications like AnnoteIQ (3-second annotation quality scoring).
 
-View your app in AI Studio: https://ai.studio/apps/4c484d3b-2804-42ba-9504-9184ebf60ec0
+---
 
-## Run Locally
+## Live Links & Demos
+- **GitHub Repository**: [https://github.com/nikunjdz/NOIR](https://github.com/nikunjdz/NOIR)
+- **AI Voice Calling Demo (Loom)**: [https://www.loom.com/share/47b08a0a53694282ad654be27a5f19d2](https://www.loom.com/share/47b08a0a53694282ad654be27a5f19d2)
+- **Automations Overview (Loom)**: [https://www.loom.com/share/c5fc5c486a134d72af663ef8fb952a80](https://www.loom.com/share/c5fc5c486a134d72af663ef8fb952a80)
+- **AnnoteIQ Quality Scorer**: [https://annoteiq.vercel.app/](https://annoteiq.vercel.app/) ([Loom Demo](https://www.loom.com/share/9b12534172784744b90b3f0d4c5cd817))
+- **Wiseman AI Bot**: [https://wiseman-bot.vercel.app/](https://wiseman-bot.vercel.app/)
 
-**Prerequisites:**  Node.js
+---
 
+## Tech Stack
+- **Frontend**: React 19, TypeScript, Vite, Tailwind CSS v4, Motion (`motion/react`)
+- **Typography**: Orbitron, Manrope, Italiana, Marck Script, Plus Jakarta Sans, JetBrains Mono
+- **Automations**: n8n, ManyChat, Google Gemini AI, Groq LLM, Python, Webhooks
+- **Deployment**: Vercel Edge Global CDN
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+---
+
+## Getting Started
+
+```bash
+# Install dependencies
+npm install
+
+# Run local development server
+npm run dev
+
+# Build for production
+npm run build
+```
+
+---
+
+© 2026 NOIR Systems. All rights reserved.

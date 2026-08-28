@@ -1,4 +1,5 @@
-import { ArrowUpRight, Cpu, Zap, Globe, CheckCircle2 } from 'lucide-react';
+import { ArrowUpRight, Cpu, Zap, Globe, CheckCircle2, Play, ExternalLink, PhoneCall, MessageSquare, Bot } from 'lucide-react';
+import { PROVEN_PROJECTS } from '../data';
 import {
   CornerTopLeft,
   CornerTopRight,
@@ -13,51 +14,51 @@ interface CapabilitiesSectionProps {
 export function CapabilitiesSection({ onSelectService }: CapabilitiesSectionProps) {
   const capabilities = [
     {
-      id: 'n8n-automation',
+      id: 'voice-n8n',
       code: 'SYS-01',
-      title: 'N8N WORKFLOW AUTOMATION',
-      subtitle: 'Self-Operating Business Infrastructure',
+      title: 'AI VOICE CALLING & N8N AUTOMATION',
+      subtitle: 'Instant Lead Qualification & CRM Sync',
       description:
-        'Architect end-to-end autonomous pipelines connecting your CRM, lead intake, messaging, and finance without manual human intervention.',
-      metric: '85% Cost Reduction',
-      icon: <Cpu className="w-5 h-5 text-black" />,
+        'When a lead fills your form, our AI voice agent calls within 15 seconds, qualifies their budget and timeline, and syncs directly into your CRM.',
+      metric: '< 15s Lead Follow-up',
+      icon: <PhoneCall className="w-5 h-5 text-black" />,
       features: [
-        'Multi-agent n8n & Python pipelines',
-        'Instant CRM & Airtable/Notion sync',
-        'Autonomous WhatsApp & Email bots',
-        'Self-healing error fallback triggers',
+        'Instant AI phone calls upon form submission',
+        'Intelligent multi-branch qualification dialogues',
+        'Direct calendar booking & CRM integration',
+        'Self-healing n8n fallback error loops',
       ],
     },
     {
-      id: 'ai-ads',
+      id: 'whatsapp-gemini',
       code: 'SYS-02',
-      title: 'AI AD GENERATION & SCALING',
-      subtitle: 'Algorithmic High-ROAS Creative Engine',
+      title: 'WHATSAPP & GEMINI CHATBOTS',
+      subtitle: '24/7 Autonomous Customer & Client Ops',
       description:
-        'Generate hundreds of high-converting AI video hooks, realistic UGC avatars, and targeted ad copy optimized for Meta, TikTok & Google.',
-      metric: '4.8x Average ROAS',
-      icon: <Zap className="w-5 h-5 text-black" />,
+        'Intelligent conversational agents built on ManyChat, Gemini AI, and n8n. Handles customer support, follow-ups, appointment booking, and rehab tracking.',
+      metric: 'Saved 25+ Hrs / Week',
+      icon: <MessageSquare className="w-5 h-5 text-black" />,
       features: [
-        'Generative AI video hooks & UGC avatars',
-        'Automated A/B creative split testing',
-        'Programmatic budget rebalancing',
-        'Real-time conversion telemetry',
+        'Google Gemini-powered dynamic responses',
+        'Automated appointment booking & reminders',
+        'Client check-ins & progress tracking',
+        'Multi-channel WhatsApp & Instagram dispatch',
       ],
     },
     {
-      id: 'web-architecture',
+      id: 'ai-ads-web',
       code: 'SYS-03',
-      title: '3D WEBSITES & FUNNELS',
-      subtitle: 'Immersive High-Speed Conversion Platforms',
+      title: 'AI ADS & 3D WEB ARCHITECTURE',
+      subtitle: 'High-Converting Digital Platforms',
       description:
-        'Bleeding-edge 3D interactive web experiences that captivate prospects immediately. Engineered for sub-100ms loading speeds and maximal sales conversion.',
-      metric: 'Sub-100ms Load Time',
+        'We engineer high-ROAS AI video ad hooks, realistic UGC avatars, and ultra-fast 3D digital web funnels that captivate and convert high-ticket clients.',
+      metric: '4.8x Average ROAS',
       icon: <Globe className="w-5 h-5 text-black" />,
       features: [
-        'Interactive 3D shaders & scroll physics',
-        'Ultra-fast React / Next.js architecture',
-        'Integrated lead capture & Cal.com booking',
-        'Full mobile-first responsiveness',
+        'Generative AI video hooks & UGC creative testing',
+        'Sub-100ms loading 3D WebGL experiences',
+        'Custom AI model / RAG knowledgebase integration',
+        'Programmatic ad scaling across Meta & Google',
       ],
     },
   ];
@@ -76,20 +77,20 @@ export function CapabilitiesSection({ onSelectService }: CapabilitiesSectionProp
           <div>
             <div className="flex items-center gap-2.5 font-mono text-[0.7rem] uppercase tracking-widest text-zinc-500 mb-2">
               <span className="w-1.5 h-1.5 bg-black rounded-full" />
-              <span>CAPABILITIES & ARCHITECTURE</span>
+              <span>CORE CAPABILITIES // VERIFIED SYSTEMS</span>
             </div>
             <h2 className="font-orbitron font-extrabold text-2xl sm:text-4xl text-black uppercase tracking-wide leading-tight">
-              ENGINEERED FOR SUPREMACY
+              ENGINEERED FOR SCALE
             </h2>
           </div>
           <p className="font-jakarta text-zinc-600 text-xs sm:text-sm max-w-md">
-            NOIR replaces operational friction with autonomous machine speed.
-            Select a system below to deploy.
+            NOIR deploys autonomous voice agents, WhatsApp AI bots, n8n pipelines,
+            and 3D web platforms that eliminate manual overhead.
           </p>
         </div>
 
         {/* 3 Pillar Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20">
           {capabilities.map((cap) => (
             <div
               key={cap.id}
@@ -159,6 +160,96 @@ export function CapabilitiesSection({ onSelectService }: CapabilitiesSectionProp
               </div>
             </div>
           ))}
+        </div>
+
+        {/* Proven Deployments & Live Demos Header */}
+        <div className="pt-8 border-t border-black/10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+              <div className="font-mono text-xs text-zinc-500 uppercase tracking-widest mb-1 font-bold">
+                [ PROVEN SYSTEMS &amp; LIVE DEMOS ]
+              </div>
+              <h3 className="font-orbitron font-bold text-xl sm:text-2xl text-black uppercase tracking-wide">
+                BUILT &amp; SHIPPED IN PRODUCTION
+              </h3>
+            </div>
+            <span className="font-mono text-xs text-zinc-500">
+              WITH LIVE LOOM RECORDINGS &amp; WEB APPS
+            </span>
+          </div>
+
+          {/* Proven Projects Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {PROVEN_PROJECTS.map((proj) => (
+              <div
+                key={proj.id}
+                className="relative bg-zinc-50 border border-black/10 p-6 rounded-sm flex flex-col justify-between hover:border-black/30 transition-colors"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="font-mono text-[0.65rem] text-zinc-500 font-bold uppercase tracking-wider">
+                      {proj.category}
+                    </span>
+                    <span className="font-mono text-[0.65rem] px-2 py-0.5 rounded-full bg-black text-white font-semibold">
+                      {proj.badge}
+                    </span>
+                  </div>
+
+                  <h4 className="font-orbitron font-bold text-base text-black uppercase leading-snug">
+                    {proj.title}
+                  </h4>
+
+                  <p className="mt-2.5 font-jakarta text-xs text-zinc-600 leading-relaxed">
+                    {proj.description}
+                  </p>
+
+                  <div className="mt-4 pt-3 border-t border-black/5 flex flex-wrap gap-1.5">
+                    {proj.tech.map((t, idx) => (
+                      <span
+                        key={idx}
+                        className="font-mono text-[0.65rem] px-2 py-0.5 rounded bg-white border border-black/10 text-zinc-700"
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Impact & Action Links */}
+                <div className="mt-6 pt-4 border-t border-black/10 flex items-center justify-between gap-3">
+                  <span className="font-mono text-[0.7rem] font-bold text-black">
+                    {proj.impact}
+                  </span>
+
+                  <div className="flex items-center gap-2">
+                    {proj.loomUrl && (
+                      <a
+                        href={proj.loomUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-zinc-200 hover:bg-black hover:text-white text-zinc-800 font-mono text-[0.65rem] font-bold uppercase tracking-wider transition-colors"
+                      >
+                        <Play className="w-2.5 h-2.5 fill-current" />
+                        <span>LOOM</span>
+                      </a>
+                    )}
+
+                    {proj.liveUrl && (
+                      <a
+                        href={proj.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-black hover:bg-zinc-800 text-white font-mono text-[0.65rem] font-bold uppercase tracking-wider transition-colors"
+                      >
+                        <ExternalLink className="w-2.5 h-2.5" />
+                        <span>LIVE</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>
