@@ -89,7 +89,7 @@ export const PROVEN_PROJECTS: ClientProject[] = [
       'Autonomous ML evaluation web application that ingests CSV annotation batches, auto-scores annotator accuracy, and flags bad labels in ~3 seconds with zero manual configuration.',
     impact: '3-Second Instant Label Audits',
     tech: ['Next.js / React', 'Vercel Edge', 'Data Analytics', 'AI QA Engine'],
-    liveUrl: 'https://annoteiq.vercel.app/',
+    liveUrl: 'https://annoteiq.vercel.app/landing.html',
     loomUrl: 'https://www.loom.com/share/9b12534172784744b90b3f0d4c5cd817'
   },
   {

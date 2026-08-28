@@ -16,7 +16,7 @@ NOIR is an elite AI automation agency engineering self-operating business infras
 - **GitHub Repository**: [https://github.com/nikunjdz/NOIR](https://github.com/nikunjdz/NOIR)
 - **AI Voice Calling Demo (Loom)**: [https://www.loom.com/share/47b08a0a53694282ad654be27a5f19d2](https://www.loom.com/share/47b08a0a53694282ad654be27a5f19d2)
 - **Automations Overview (Loom)**: [https://www.loom.com/share/c5fc5c486a134d72af663ef8fb952a80](https://www.loom.com/share/c5fc5c486a134d72af663ef8fb952a80)
-- **AnnoteIQ Quality Scorer**: [https://annoteiq.vercel.app/](https://annoteiq.vercel.app/) ([Loom Demo](https://www.loom.com/share/9b12534172784744b90b3f0d4c5cd817))
+- **AnnoteIQ Quality Scorer**: [https://annoteiq.vercel.app/landing.html](https://annoteiq.vercel.app/landing.html) ([Loom Demo](https://www.loom.com/share/9b12534172784744b90b3f0d4c5cd817))
 - **Wiseman AI Bot**: [https://wiseman-bot.vercel.app/](https://wiseman-bot.vercel.app/)
 
 ---
