@@ -1,21 +1,42 @@
+import { useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
 
 export function RedEnding() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (video) {
+      video.muted = true;
+      video.playsInline = true;
+      const tryPlay = () => {
+        video.play().catch(() => {});
+      };
+      tryPlay();
+      video.addEventListener('loadedmetadata', tryPlay);
+      video.addEventListener('canplay', tryPlay);
+      return () => {
+        video.removeEventListener('loadedmetadata', tryPlay);
+        video.removeEventListener('canplay', tryPlay);
+      };
+    }
+  }, []);
+
   return (
     <section
       id="red-manifesto-section"
       className="relative min-h-screen w-full bg-[#FF0000] flex flex-col z-10 overflow-hidden"
     >
       {/* 1. Centered Content */}
-      <div className="flex-1 flex flex-col items-center w-full pt-[80px] sm:pt-[100px] md:pt-[160px] lg:pt-[200px]">
-        <div className="flex flex-col items-center w-full px-6 sm:px-8 text-center z-20 relative max-w-[900px] mx-auto">
+      <div className="flex-1 flex flex-col items-center w-full pt-[70px] sm:pt-[100px] md:pt-[140px] lg:pt-[180px]">
+        <div className="flex flex-col items-center w-full px-5 sm:px-8 text-center z-20 relative max-w-[900px] mx-auto">
           {/* a) Logo SVG -- white fill, 80x80, mb-12 with Motion reveal */}
           <motion.div
             initial={{ opacity: 0, scale: 0.8, y: 20 }}
             whileInView={{ opacity: 1, scale: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="mb-8 sm:mb-12"
+            className="mb-6 sm:mb-12"
           >
             <svg
               width="80"
@@ -23,7 +44,7 @@ export function RedEnding() {
               viewBox="0 0 120 120"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
-              className="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-md mx-auto"
+              className="w-14 h-14 sm:w-20 sm:h-20 drop-shadow-md mx-auto"
             >
               <path
                 fillRule="evenodd"
@@ -40,7 +61,7 @@ export function RedEnding() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-            className="font-manrope text-white text-[13px] sm:text-[15px] md:text-[16px] h-auto w-full max-w-[420px] leading-[1.65] mb-[24px] sm:mb-[36px] uppercase tracking-wider mx-auto font-medium"
+            className="font-manrope text-white text-[12px] sm:text-[15px] md:text-[16px] h-auto w-full max-w-[420px] leading-[1.65] mb-[20px] sm:mb-[36px] uppercase tracking-wider mx-auto font-medium"
           >
             We built this platform with a single purpose to eliminate operational
             chaos and restore balance to your daily business routine
@@ -52,7 +73,7 @@ export function RedEnding() {
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="font-marck text-white text-[64px] sm:text-[90px] md:text-[120px] leading-none mb-[20px] sm:mb-[28px] select-none"
+            className="font-marck text-white text-[56px] sm:text-[90px] md:text-[120px] leading-none mb-[16px] sm:mb-[28px] select-none"
           >
             S.P.D
           </motion.div>
@@ -63,14 +84,14 @@ export function RedEnding() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="font-manrope text-white leading-[1.6] mb-10 sm:mb-16 md:mb-24 w-full flex flex-col items-center font-light px-2"
+            className="font-manrope text-white leading-[1.6] mb-8 sm:mb-16 md:mb-24 w-full flex flex-col items-center font-light px-2"
           >
-            <p className="mb-[18px] sm:mb-[22px] text-[13px] sm:text-[15px] max-w-[420px] w-full text-center">
+            <p className="mb-[14px] sm:mb-[22px] text-[12px] sm:text-[15px] max-w-[420px] w-full text-center">
               I Was Exhausted By Software That Demanded More Effort Than It
               Actually Saved. That Is Why We Engineered An Autonomous Architecture
               That Operates Silently In The Background.
             </p>
-            <p className="text-[13px] sm:text-[15px] max-w-[420px] w-full text-center">
+            <p className="text-[12px] sm:text-[15px] max-w-[420px] w-full text-center">
               Your Business Should Serve Your Life, Not Consume It. Let Our
               Algorithms Handle The Heavy Lifting, So You Can Focus On The Vision.
             </p>
@@ -86,12 +107,13 @@ export function RedEnding() {
         <div className="relative w-full max-w-4xl mx-auto flex flex-col items-center justify-center">
           {/* Cloudinary Video with Native Aspect Ratio */}
           <video
+            ref={videoRef}
             autoPlay
             loop
             muted
             playsInline
             poster="/create_things.png"
-            className="w-full h-auto block object-contain mx-auto"
+            className="w-full h-auto block object-contain mx-auto pointer-events-none"
           >
             <source
               src="https://res.cloudinary.com/daklr2whx/video/upload/v1778602552/track-video_2_s9lp53.mp4"

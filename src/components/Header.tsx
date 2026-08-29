@@ -29,20 +29,19 @@ export function Header({ onContactClick }: HeaderProps) {
   return (
     <header
       id="main-header"
-      className="fixed top-0 left-0 right-0 z-50 w-full flex items-center justify-between pointer-events-auto bg-white/85 backdrop-blur-xl border-b border-black/5"
+      className="fixed top-0 left-0 right-0 z-50 w-full flex items-center justify-between pointer-events-auto bg-white/95 backdrop-blur-2xl border-b border-black/10 shadow-xs"
       style={{
         paddingInline: 'var(--pad-x)',
-        paddingTop: 'clamp(0.85rem, 1.8vh, 1.3rem)',
-        paddingBottom: 'clamp(0.85rem, 1.8vh, 1.3rem)',
+        height: 'var(--header-height, 4.25rem)',
       }}
     >
       {/* Brand Logo */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3 sm:gap-4">
         <button
           id="header-logo-btn"
           type="button"
           onClick={scrollToTop}
-          className="font-orbitron font-black text-black tracking-[0.2em] flex items-center hover:opacity-75 transition-opacity cursor-pointer text-left bg-transparent border-0 p-0 select-none"
+          className="font-orbitron font-black text-black tracking-[0.18em] sm:tracking-[0.2em] flex items-center hover:opacity-75 transition-opacity cursor-pointer text-left bg-transparent border-0 p-0 select-none"
           style={{ fontSize: 'var(--logo)' }}
           aria-label="NOIR AI Automation Agency"
         >
