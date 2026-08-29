@@ -1,4 +1,5 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
+import Lenis from 'lenis';
 import { ToastMessage } from './types';
 import { ImageRevealBackground } from './components/ImageRevealBackground';
 import { Header } from './components/Header';
@@ -14,6 +15,37 @@ export default function App() {
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [selectedService, setSelectedService] = useState<string>('N8N Workflow Automations');
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+  // Initialize Lenis for luxurious buttery smooth scrolling
+  useEffect(() => {
+    const lenis = new Lenis({
+      duration: 1.1,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      orientation: 'vertical',
+      gestureOrientation: 'vertical',
+      smoothWheel: true,
+      wheelMultiplier: 0.9,
+      touchMultiplier: 1.1,
+      infinite: false,
+    });
+
+    // Make lenis available globally for programmatic scrolling
+    (window as any).__lenis = lenis;
+
+    let rafId: number;
+    function raf(time: number) {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    }
+
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+      delete (window as any).__lenis;
+    };
+  }, []);
 
   const showToast = useCallback((text: string) => {
     const id = Date.now().toString() + Math.random().toString(36).substring(2, 5);
@@ -40,7 +72,9 @@ export default function App() {
 
   const handleScrollToSystems = useCallback(() => {
     const el = document.getElementById('scroll-video-engine');
-    if (el) {
+    if ((window as any).__lenis && el) {
+      (window as any).__lenis.scrollTo(el, { offset: 0, duration: 1.2 });
+    } else if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
     }
   }, []);

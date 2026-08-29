@@ -11,8 +11,18 @@ export function Header({ onContactClick }: HeaderProps) {
   const scrollTo = (id: string) => {
     setMobileMenuOpen(false);
     const el = document.getElementById(id);
-    if (el) {
+    if ((window as any).__lenis && el) {
+      (window as any).__lenis.scrollTo(el, { offset: 0, duration: 1.2 });
+    } else if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const scrollToTop = () => {
+    if ((window as any).__lenis) {
+      (window as any).__lenis.scrollTo(0, { duration: 1.2 });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
@@ -31,7 +41,7 @@ export function Header({ onContactClick }: HeaderProps) {
         <button
           id="header-logo-btn"
           type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          onClick={scrollToTop}
           className="font-orbitron font-black text-black tracking-[0.2em] flex items-center hover:opacity-75 transition-opacity cursor-pointer text-left bg-transparent border-0 p-0 select-none"
           style={{ fontSize: 'var(--logo)' }}
           aria-label="NOIR AI Automation Agency"

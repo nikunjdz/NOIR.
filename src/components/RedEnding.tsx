@@ -40,7 +40,7 @@ export function RedEnding() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-            className="font-manrope text-white text-[14px] sm:text-[16px] h-auto sm:h-[80px] md:h-[100px] w-full max-w-[400px] leading-[1.6] mb-[28px] sm:mb-[40px] uppercase tracking-wider mx-auto font-medium"
+            className="font-manrope text-white text-[13px] sm:text-[15px] md:text-[16px] h-auto w-full max-w-[420px] leading-[1.65] mb-[24px] sm:mb-[36px] uppercase tracking-wider mx-auto font-medium"
           >
             We built this platform with a single purpose to eliminate operational
             chaos and restore balance to your daily business routine
@@ -52,7 +52,7 @@ export function RedEnding() {
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="font-marck text-white text-[80px] sm:text-[100px] md:text-[120px] leading-none mb-[24px] sm:mb-[32px] select-none"
+            className="font-marck text-white text-[64px] sm:text-[90px] md:text-[120px] leading-none mb-[20px] sm:mb-[28px] select-none"
           >
             S.P.D
           </motion.div>
@@ -63,14 +63,14 @@ export function RedEnding() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="font-manrope text-white leading-[1.6] mb-10 sm:mb-16 md:mb-24 w-full flex flex-col items-center font-light"
+            className="font-manrope text-white leading-[1.6] mb-10 sm:mb-16 md:mb-24 w-full flex flex-col items-center font-light px-2"
           >
-            <p className="mb-[20px] sm:mb-[24px] text-[14px] sm:text-[16px] w-[400px] max-w-full text-center">
+            <p className="mb-[18px] sm:mb-[22px] text-[13px] sm:text-[15px] max-w-[420px] w-full text-center">
               I Was Exhausted By Software That Demanded More Effort Than It
               Actually Saved. That Is Why We Engineered An Autonomous Architecture
               That Operates Silently In The Background.
             </p>
-            <p className="text-[14px] sm:text-[16px] w-[400px] max-w-full text-center">
+            <p className="text-[13px] sm:text-[15px] max-w-[420px] w-full text-center">
               Your Business Should Serve Your Life, Not Consume It. Let Our
               Algorithms Handle The Heavy Lifting, So You Can Focus On The Vision.
             </p>
