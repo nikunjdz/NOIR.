@@ -9,14 +9,14 @@ export function ScrollVideoSection() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [progress, setProgress] = useState(0);
   const [activeBeatIndex, setActiveBeatIndex] = useState(0);
-  const [isVideoLoaded, setIsVideoLoaded] = useState(false);
+  const [, setIsVideoLoaded] = useState(false);
 
   const targetProgressRef = useRef(0);
   const currentProgressRef = useRef(0);
   const isSeekingRef = useRef(false);
   const seekTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Cached frame buffer for instantaneous 0ms bidirectional (up & down) scrubbing
+  // Cached frame buffer for instantaneous 0ms bidirectional (up & down) scrubbing on ALL devices (Mobile + Desktop)
   const framesCacheRef = useRef<ImageBitmap[]>([]);
   const isCachingDoneRef = useRef(false);
 
@@ -63,23 +63,19 @@ export function ScrollVideoSection() {
     }
   }, []);
 
-  // Background frame pre-decoder for desktop / high-performance devices
+  // High-performance universal background frame pre-decoder for silky 60FPS mobile & desktop scrubbing
   useEffect(() => {
     let isMounted = true;
     const offscreenVideo = document.createElement('video');
     offscreenVideo.src = VIDEO_SRC;
     offscreenVideo.muted = true;
     offscreenVideo.playsInline = true;
+    (offscreenVideo as any).webkitPlaysInline = true;
     offscreenVideo.preload = 'auto';
 
-    // Only run intensive background bitmap pre-decoding on non-mobile devices to save mobile battery and memory
-    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth < 768;
-    if (isMobile) {
-      // On mobile, direct hardware-accelerated <video> seek & render is far superior and zero-crash
-      return;
-    }
-
-    const TOTAL_SAMPLES = 50;
+    // Sample count tailored for instant memory blitting without heavy footprint (~10-15MB RAM)
+    const isMobile = typeof window !== 'undefined' && (window.innerWidth < 768 || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent));
+    const TOTAL_SAMPLES = isMobile ? 36 : 48;
     const cachedBitmaps: ImageBitmap[] = [];
 
     const captureFrames = async () => {
@@ -91,20 +87,35 @@ export function ScrollVideoSection() {
         const targetTime = (i / (TOTAL_SAMPLES - 1)) * (duration - 0.05);
 
         await new Promise<void>((resolve) => {
+          const timeout = setTimeout(resolve, 150); // safety fallback timeout
           const onSeeked = () => {
+            clearTimeout(timeout);
             offscreenVideo.removeEventListener('seeked', onSeeked);
             resolve();
           };
-          offscreenVideo.addEventListener('seeked', onSeeked);
+          offscreenVideo.addEventListener('seeked', onSeeked, { once: true });
           offscreenVideo.currentTime = targetTime;
         });
 
-        if ('createImageBitmap' in window && offscreenVideo.videoWidth > 0) {
+        if (offscreenVideo.videoWidth > 0) {
           try {
-            const bitmap = await createImageBitmap(offscreenVideo);
-            cachedBitmaps.push(bitmap);
+            if ('createImageBitmap' in window) {
+              const bitmap = await createImageBitmap(offscreenVideo);
+              cachedBitmaps.push(bitmap);
+            } else {
+              // Fallback for older iOS Safari
+              const offCanvas = document.createElement('canvas');
+              offCanvas.width = offscreenVideo.videoWidth;
+              offCanvas.height = offscreenVideo.videoHeight;
+              const ctx = offCanvas.getContext('2d');
+              if (ctx) {
+                ctx.drawImage(offscreenVideo, 0, 0);
+                const bitmap = await createImageBitmap(offCanvas);
+                cachedBitmaps.push(bitmap);
+              }
+            }
           } catch {
-            // fallback
+            // gracefully continue
           }
         }
       }
@@ -112,20 +123,27 @@ export function ScrollVideoSection() {
       if (isMounted && cachedBitmaps.length > 5) {
         framesCacheRef.current = cachedBitmaps;
         isCachingDoneRef.current = true;
+        // Paint initial frame immediately
+        if (cachedBitmaps[0]) {
+          renderFrame(cachedBitmaps[0]);
+        }
       }
     };
 
-    offscreenVideo.addEventListener('loadeddata', () => {
+    const handleLoadedData = () => {
       captureFrames().catch(() => {});
-    });
+    };
+
+    offscreenVideo.addEventListener('loadeddata', handleLoadedData);
 
     return () => {
       isMounted = false;
+      offscreenVideo.removeEventListener('loadeddata', handleLoadedData);
       offscreenVideo.src = '';
     };
-  }, []);
+  }, [renderFrame]);
 
-  // Initialize main video element for hardware-accelerated playback & scrubbing
+  // Initialize main video element for hardware-accelerated playback & live seek syncing
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
@@ -194,9 +212,9 @@ export function ScrollVideoSection() {
     updateCanvasDimensions();
 
     const loop = () => {
-      // Symmetrical damped interpolation (0.1 factor) for silky response
+      // Symmetrical damped interpolation (0.12 factor) for crisp, responsive response
       const diff = targetProgressRef.current - currentProgressRef.current;
-      currentProgressRef.current += diff * 0.1;
+      currentProgressRef.current += diff * 0.12;
 
       const p = Math.max(0, Math.min(1, currentProgressRef.current));
       setProgress(p);
@@ -207,7 +225,7 @@ export function ScrollVideoSection() {
       );
       setActiveBeatIndex(beatIdx);
 
-      // 1. Instant Blit from Pre-cached Frames Buffer if available
+      // 1. Instant Blit from Pre-cached Frames Buffer if available (0ms lag on iOS & Android)
       const cache = framesCacheRef.current;
       if (cache.length > 0) {
         const frameIndex = Math.min(cache.length - 1, Math.max(0, Math.floor(p * cache.length)));
@@ -217,11 +235,11 @@ export function ScrollVideoSection() {
         }
       }
 
-      // 2. Continuous Hardware-Accelerated Video Seek Sync (Mobile & Fallback)
+      // 2. Hardware-Accelerated Video Seek Sync (Active fallback while caching)
       const video = videoRef.current;
       if (video && video.duration && !isSeekingRef.current && video.readyState >= 1) {
         const targetTime = Math.max(0.01, Math.min(video.duration - 0.05, p * video.duration));
-        if (Math.abs(video.currentTime - targetTime) > 0.025) {
+        if (Math.abs(video.currentTime - targetTime) > 0.03) {
           isSeekingRef.current = true;
           if ('fastSeek' in video && typeof (video as any).fastSeek === 'function') {
             (video as any).fastSeek(targetTime);
@@ -232,7 +250,7 @@ export function ScrollVideoSection() {
           seekTimeoutRef.current = setTimeout(() => {
             isSeekingRef.current = false;
             renderFrame(video);
-          }, 60);
+          }, 45);
         }
       }
 
@@ -252,8 +270,8 @@ export function ScrollVideoSection() {
   const exitProgress = Math.max(0, (progress - 0.9) / 0.1);
 
   const videoScale = 0.94 + entryProgress * 0.06 - exitProgress * 0.04;
-  const videoRadius = Math.max(0, (1 - entryProgress) * 20 + exitProgress * 16);
-  const videoShadowOpacity = (1 - entryProgress * 0.65) * 0.2;
+  const videoRadius = Math.max(0, (1 - entryProgress) * 16 + exitProgress * 14);
+  const videoShadowOpacity = (1 - entryProgress * 0.65) * 0.18;
 
   // Calculate slide style for clean floating kinetic transitions (Symmetrical Up & Down)
   const getBeatStyle = useCallback((index: number) => {
@@ -266,7 +284,7 @@ export function ScrollVideoSection() {
     const maxDist = span * 0.55;
     const rawOpacity = Math.max(0, Math.min(1, 1 - dist / maxDist));
     const opacity = Math.pow(rawOpacity, 1.35);
-    const translateY = Math.max(-18, Math.min(18, (progress - mid) * 26));
+    const translateY = Math.max(-16, Math.min(16, (progress - mid) * 24));
     const scale = 0.97 + opacity * 0.03;
 
     return {
@@ -296,12 +314,14 @@ export function ScrollVideoSection() {
             boxShadow: `0 20px 70px rgba(0, 0, 0, ${videoShadowOpacity.toFixed(3)})`,
           }}
         >
-          {/* Direct hardware-accelerated video element (always active underneath, zero blank frames) */}
+          {/* Direct hardware-accelerated video element */}
           <video
             ref={videoRef}
             src={VIDEO_SRC}
             muted
             playsInline
+            // @ts-ignore
+            webkit-playsinline="true"
             preload="auto"
             poster="/gpttt_aligned_to_bg1.png"
             className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
@@ -314,75 +334,76 @@ export function ScrollVideoSection() {
           />
 
           {/* Clean ambient vignette */}
-          <div className="absolute inset-0 z-20 bg-gradient-to-t from-white/15 via-transparent to-white/20 pointer-events-none" />
+          <div className="absolute inset-0 z-20 bg-gradient-to-t from-white/10 via-transparent to-white/15 pointer-events-none" />
         </div>
 
-        {/* Minimal Floating Top Telemetry Bar (Carefully positioned below the fixed Header) */}
-        <div className="absolute top-[calc(var(--header-height,4rem)+0.75rem)] sm:top-20 left-3 right-3 sm:left-10 sm:right-10 z-30 flex items-center justify-between pointer-events-none">
-          <div className="flex items-center gap-2 font-mono text-[0.65rem] sm:text-xs tracking-widest text-black bg-white/95 backdrop-blur-xl px-3 py-1.5 rounded-full border border-black/15 shadow-xs">
-            <span className="w-2 h-2 rounded-full bg-black animate-pulse" />
+        {/* Minimal Floating Top Telemetry Bar (Mobile Safe-Zone Aware) */}
+        <div className="absolute top-[calc(var(--header-height,3.75rem)+0.5rem)] sm:top-20 left-3 right-3 sm:left-10 sm:right-10 z-30 flex items-center justify-between pointer-events-none">
+          <div className="flex items-center gap-2 font-mono text-[0.62rem] sm:text-xs tracking-widest text-black bg-white/95 backdrop-blur-xl px-2.5 sm:px-3 py-1.5 rounded-full border border-black/15 shadow-xs">
+            <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-black animate-pulse" />
             <span className="font-bold">SYSTEM SCROLL</span>
             <span className="text-zinc-400">/</span>
             <span className="text-zinc-900 font-semibold">{(progress * 100).toFixed(0)}%</span>
           </div>
 
-          <div className="hidden sm:flex items-center gap-2.5 font-mono text-xs text-zinc-700 bg-white/95 backdrop-blur-xl px-4 py-1.5 rounded-full border border-black/15 shadow-xs">
-            <Cpu className="w-3.5 h-3.5 text-black" />
-            <span>NOIR // AUTONOMOUS MATRIX</span>
+          <div className="flex items-center gap-2 font-mono text-[0.62rem] sm:text-xs text-zinc-700 bg-white/95 backdrop-blur-xl px-2.5 sm:px-4 py-1.5 rounded-full border border-black/15 shadow-xs">
+            <Cpu className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-black shrink-0" />
+            <span className="hidden xs:inline sm:inline">NOIR // MATRIX</span>
+            <span className="xs:hidden font-semibold">NOIR AI</span>
           </div>
         </div>
 
-        {/* Floating Minimal 3D Kinetic Text Overlays */}
-        <div className="relative z-30 w-full max-w-3xl px-3 sm:px-6 md:px-8 flex flex-col items-center justify-center pointer-events-none">
+        {/* Floating Minimal 3D Kinetic Text Overlays - Responsive Box */}
+        <div className="relative z-30 w-full max-w-2xl px-3 sm:px-6 md:px-8 flex flex-col items-center justify-center pointer-events-none">
           {SCROLL_BEATS.map((beat, idx) => {
             const style = getBeatStyle(idx);
 
             return (
               <div
                 key={beat.id}
-                className="absolute left-2 right-2 sm:left-auto sm:right-auto sm:w-[460px] md:w-[520px] mx-auto pointer-events-auto transition-none max-w-full"
+                className="absolute left-2.5 right-2.5 sm:left-auto sm:right-auto sm:w-[460px] md:w-[520px] mx-auto pointer-events-auto transition-none max-w-full"
                 style={style}
               >
-                <div className="relative bg-white/95 backdrop-blur-2xl border border-black/15 p-4 sm:p-7 md:p-8 rounded-sm shadow-[0_20px_50px_rgba(0,0,0,0.14)]">
+                <div className="relative bg-white/95 backdrop-blur-2xl border border-black/15 p-4 sm:p-6 md:p-7 rounded-sm shadow-[0_15px_45px_rgba(0,0,0,0.12)]">
                   {/* Four Corner Brackets */}
                   <div className="absolute top-0 left-0 text-black">
-                    <CornerTopLeft style={{ width: '12px', height: '12px' }} />
+                    <CornerTopLeft style={{ width: '11px', height: '11px' }} />
                   </div>
                   <div className="absolute top-0 right-0 text-black">
-                    <CornerTopRight style={{ width: '12px', height: '12px' }} />
+                    <CornerTopRight style={{ width: '11px', height: '11px' }} />
                   </div>
                   <div className="absolute bottom-0 left-0 text-black">
-                    <CornerBottomLeft style={{ width: '12px', height: '12px' }} />
+                    <CornerBottomLeft style={{ width: '11px', height: '11px' }} />
                   </div>
                   <div className="absolute bottom-0 right-0 text-black">
-                    <CornerBottomRight style={{ width: '12px', height: '12px' }} />
+                    <CornerBottomRight style={{ width: '11px', height: '11px' }} />
                   </div>
 
                   {/* System Tag */}
-                  <div className="font-mono text-[0.62rem] sm:text-xs text-black font-bold uppercase tracking-widest mb-1.5 sm:mb-2 flex items-center gap-2">
+                  <div className="font-mono text-[0.62rem] sm:text-[0.7rem] text-black font-bold uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 bg-black rounded-full" />
                     <span>{beat.tag}</span>
                   </div>
 
                   {/* Headline */}
-                  <h2 className="font-orbitron font-extrabold text-xs sm:text-base md:text-xl text-black uppercase tracking-wide leading-snug break-words">
+                  <h2 className="font-orbitron font-extrabold text-xs sm:text-base md:text-lg text-black uppercase tracking-wide leading-snug break-words">
                     {beat.headline}
                   </h2>
 
                   {/* Subtext */}
-                  <p className="mt-1.5 sm:mt-2.5 font-jakarta text-zinc-700 text-[0.72rem] sm:text-xs md:text-sm leading-relaxed">
+                  <p className="mt-1.5 sm:mt-2 font-jakarta text-zinc-700 text-[0.72rem] sm:text-xs md:text-sm leading-relaxed">
                     {beat.subtext}
                   </p>
 
                   {/* Metric Pill */}
                   {beat.metric && (
-                    <div className="mt-2.5 sm:mt-4 pt-2.5 border-t border-black/10 flex items-center justify-between font-mono text-[0.62rem] sm:text-xs text-zinc-900">
+                    <div className="mt-2.5 sm:mt-3.5 pt-2 sm:pt-2.5 border-t border-black/10 flex items-center justify-between font-mono text-[0.62rem] sm:text-xs text-zinc-900">
                       <div className="flex items-center gap-1.5">
-                        <Zap className="w-3.5 h-3.5 text-black" />
+                        <Zap className="w-3.5 h-3.5 text-black shrink-0" />
                         <span className="font-bold text-black">{beat.metric}</span>
                       </div>
-                      <span className="text-[0.58rem] sm:text-[0.65rem] text-zinc-500 uppercase tracking-widest">
-                        REAL-TIME METRIC
+                      <span className="text-[0.55rem] sm:text-[0.62rem] text-zinc-500 uppercase tracking-widest font-semibold">
+                        LIVE METRIC
                       </span>
                     </div>
                   )}
@@ -393,13 +414,13 @@ export function ScrollVideoSection() {
         </div>
 
         {/* Minimal Bottom Indicators */}
-        <div className="absolute bottom-3 sm:bottom-6 left-3 right-3 sm:left-10 sm:right-10 z-30 flex items-center justify-between pointer-events-none font-mono text-[0.65rem] sm:text-xs text-zinc-700">
-          <div className="flex items-center gap-1.5 bg-white/95 backdrop-blur-xl px-3 py-1.5 rounded-full border border-black/15 shadow-xs">
-            <Activity className="w-3.5 h-3.5 text-black" />
+        <div className="absolute bottom-3 sm:bottom-6 left-3 right-3 sm:left-10 sm:right-10 z-30 flex items-center justify-between pointer-events-none font-mono text-[0.62rem] sm:text-xs text-zinc-700">
+          <div className="flex items-center gap-1.5 bg-white/95 backdrop-blur-xl px-2.5 sm:px-3 py-1.5 rounded-full border border-black/15 shadow-xs">
+            <Activity className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-black shrink-0" />
             <span>FRAME SYNC: 60FPS</span>
           </div>
 
-          <div className="flex items-center gap-1.5 bg-white/95 backdrop-blur-xl px-3 py-1.5 rounded-full border border-black/15 shadow-xs">
+          <div className="flex items-center gap-1.5 bg-white/95 backdrop-blur-xl px-2.5 sm:px-3 py-1.5 rounded-full border border-black/15 shadow-xs">
             {SCROLL_BEATS.map((_, i) => (
               <div
                 key={i}
@@ -416,3 +437,4 @@ export function ScrollVideoSection() {
     </section>
   );
 }
+

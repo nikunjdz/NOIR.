@@ -96,16 +96,16 @@ export function Header({ onContactClick }: HeaderProps) {
       </nav>
 
       {/* Action CTA & Mobile Hamburger */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 sm:gap-3">
         <button
           type="button"
           onClick={onContactClick}
-          className="group font-jakarta font-semibold uppercase tracking-[0.18em] text-white bg-black hover:bg-zinc-800 rounded-md inline-flex items-center cursor-pointer transition-all duration-300 px-4 py-2 text-xs shadow-xs"
+          className="group font-jakarta font-semibold uppercase tracking-[0.16em] sm:tracking-[0.18em] text-white bg-black hover:bg-zinc-800 rounded-md inline-flex items-center cursor-pointer transition-all duration-300 px-3 py-1.5 sm:px-4 sm:py-2 text-[0.7rem] sm:text-xs shadow-xs"
         >
           <span>INITIALIZE</span>
           <ArrowUpRight
             strokeWidth={2}
-            className="w-3.5 h-3.5 ml-1.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            className="w-3 h-3 sm:w-3.5 sm:h-3.5 ml-1 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
           />
         </button>
 
@@ -113,49 +113,56 @@ export function Header({ onContactClick }: HeaderProps) {
         <button
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-2 rounded md:hidden hover:bg-black/5 text-black transition-colors cursor-pointer"
+          className="p-1.5 sm:p-2 rounded md:hidden hover:bg-black/5 text-black transition-colors cursor-pointer"
           aria-label="Toggle Navigation Menu"
         >
           {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
       </div>
 
-      {/* Mobile Drawer Dropdown */}
+      {/* Mobile Drawer Dropdown & Backdrop */}
       {mobileMenuOpen && (
-        <div className="absolute top-full left-0 right-0 bg-white/95 backdrop-blur-2xl border-b border-black/10 p-6 flex flex-col gap-4 md:hidden shadow-xl animate-in slide-in-from-top-2 duration-200">
-          <button
-            type="button"
-            onClick={() => scrollTo('scroll-video-engine')}
-            className="text-left font-orbitron font-bold text-sm text-black uppercase tracking-wider py-2 border-b border-black/5"
-          >
-            01 // SYSTEMS
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollTo('capabilities-section')}
-            className="text-left font-orbitron font-bold text-sm text-black uppercase tracking-wider py-2 border-b border-black/5"
-          >
-            02 // CAPABILITIES
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollTo('red-manifesto-section')}
-            className="text-left font-orbitron font-bold text-sm text-black uppercase tracking-wider py-2 border-b border-black/5"
-          >
-            03 // MANIFESTO
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMobileMenuOpen(false);
-              onContactClick();
-            }}
-            className="w-full mt-2 py-3 bg-black text-white font-jakarta font-bold text-xs uppercase tracking-widest rounded-sm text-center"
-          >
-            INITIALIZE SYSTEM
-          </button>
-        </div>
+        <>
+          <div
+            className="fixed inset-0 top-[var(--header-height,3.5rem)] bg-black/40 backdrop-blur-xs md:hidden z-40 animate-in fade-in duration-200"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <div className="absolute top-full left-0 right-0 bg-white/98 backdrop-blur-2xl border-b border-black/10 p-5 sm:p-6 flex flex-col gap-3 md:hidden shadow-2xl z-50 animate-in slide-in-from-top-2 duration-200">
+            <button
+              type="button"
+              onClick={() => scrollTo('scroll-video-engine')}
+              className="text-left font-orbitron font-bold text-xs sm:text-sm text-black uppercase tracking-wider py-2.5 border-b border-black/5 hover:opacity-70 transition-opacity"
+            >
+              01 // SYSTEMS
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollTo('capabilities-section')}
+              className="text-left font-orbitron font-bold text-xs sm:text-sm text-black uppercase tracking-wider py-2.5 border-b border-black/5 hover:opacity-70 transition-opacity"
+            >
+              02 // CAPABILITIES
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollTo('red-manifesto-section')}
+              className="text-left font-orbitron font-bold text-xs sm:text-sm text-black uppercase tracking-wider py-2.5 border-b border-black/5 hover:opacity-70 transition-opacity"
+            >
+              03 // MANIFESTO
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onContactClick();
+              }}
+              className="w-full mt-2 py-3 bg-black text-white font-jakarta font-bold text-xs uppercase tracking-widest rounded-sm text-center active:scale-[0.98] transition-transform"
+            >
+              INITIALIZE SYSTEM
+            </button>
+          </div>
+        </>
       )}
     </header>
   );
 }
+

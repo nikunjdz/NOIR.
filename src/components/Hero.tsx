@@ -20,7 +20,7 @@ export function Hero({ onContactClick, onExploreClick }: HeroProps) {
       className="relative z-10 flex-1 flex flex-col justify-between w-full pointer-events-none"
       style={{
         paddingInline: 'var(--pad-x)',
-        paddingTop: 'calc(var(--header-height, 4.25rem) + clamp(1rem, 2.5vh, 2rem))',
+        paddingTop: 'calc(var(--header-height, 4rem) + clamp(1rem, 2.5vh, 2rem))',
         paddingBottom: 'clamp(1.5rem, 3vh, 3rem)',
       }}
     >
@@ -44,7 +44,7 @@ export function Hero({ onContactClick, onExploreClick }: HeroProps) {
           {/* Headline */}
           <h1
             id="hero-headline"
-            className="font-orbitron font-extrabold text-black uppercase tracking-[0.03em] sm:tracking-[0.07em] leading-[1.08] flex flex-col w-full break-words"
+            className="font-orbitron font-extrabold text-black uppercase tracking-[0.02em] sm:tracking-[0.06em] leading-[1.08] flex flex-col w-full break-words"
             style={{ fontSize: 'var(--headline)' }}
           >
             <span className="block">FUTURE</span>
@@ -75,7 +75,7 @@ export function Hero({ onContactClick, onExploreClick }: HeroProps) {
           </div>
 
           {/* Brief Clean Subtext */}
-          <p className="mt-3 sm:mt-5 text-zinc-700 font-jakarta text-xs sm:text-sm md:text-base max-w-full sm:max-w-lg leading-relaxed bg-white/80 backdrop-blur-md p-3 sm:p-3.5 rounded border-l-2 border-black">
+          <p className="mt-3 sm:mt-5 text-zinc-700 font-jakarta text-xs sm:text-sm md:text-base max-w-full sm:max-w-lg leading-relaxed bg-white/85 backdrop-blur-md p-3 sm:p-4 rounded-sm border-l-2 border-black">
             NOIR builds self-operating business infrastructure. We merge <span className="text-black font-bold">n8n workflows</span>, <span className="text-black font-bold">high-converting AI ads</span>, and <span className="text-black font-bold">3D digital platforms</span> to scale operations silently.
           </p>
 
@@ -85,12 +85,13 @@ export function Hero({ onContactClick, onExploreClick }: HeroProps) {
               id="hero-initialize-btn"
               type="button"
               onClick={onContactClick}
-              className="group font-jakarta font-semibold uppercase tracking-[0.18em] text-black bg-white/90 backdrop-blur-xs border border-gray-400 rounded-md inline-flex items-center cursor-pointer transition-all duration-300 hover:bg-black hover:text-white hover:border-black active:scale-[0.98]"
+              className="group font-jakarta font-semibold uppercase tracking-[0.16em] sm:tracking-[0.18em] text-black bg-white/95 backdrop-blur-xs border border-gray-400 rounded-md inline-flex items-center cursor-pointer transition-all duration-300 hover:bg-black hover:text-white hover:border-black active:scale-[0.98] shadow-xs"
               style={{
                 fontSize: 'var(--body)',
                 paddingInline: 'var(--btn-px)',
                 paddingBlock: 'var(--btn-py)',
                 gap: 'var(--btn-gap)',
+                minHeight: '42px',
               }}
             >
               <span>INITIALIZE</span>
@@ -104,12 +105,13 @@ export function Hero({ onContactClick, onExploreClick }: HeroProps) {
             <button
               type="button"
               onClick={onExploreClick}
-              className="font-jakarta font-semibold uppercase tracking-[0.18em] text-zinc-700 hover:text-black bg-white/50 sm:bg-transparent backdrop-blur-xs border border-black/10 sm:border-transparent rounded-md inline-flex items-center cursor-pointer transition-colors active:scale-[0.98]"
+              className="font-jakarta font-semibold uppercase tracking-[0.16em] sm:tracking-[0.18em] text-zinc-700 hover:text-black bg-white/60 sm:bg-transparent backdrop-blur-xs border border-black/10 sm:border-transparent rounded-md inline-flex items-center cursor-pointer transition-colors active:scale-[0.98]"
               style={{
                 fontSize: 'var(--body)',
                 paddingInline: 'var(--btn-px)',
                 paddingBlock: 'var(--btn-py)',
                 gap: 'var(--btn-gap)',
+                minHeight: '42px',
               }}
             >
               <span>SYSTEMS</span>
@@ -121,7 +123,7 @@ export function Hero({ onContactClick, onExploreClick }: HeroProps) {
         {/* Right Lower Feature Block */}
         <div
           id="hero-feature-block"
-          className="self-start lg:self-end mt-2 lg:mt-0 relative select-none pointer-events-auto bg-white/80 backdrop-blur-md border border-black/10 rounded-sm w-full sm:w-auto max-w-full"
+          className="self-stretch sm:self-start lg:self-end mt-2 lg:mt-0 relative select-none pointer-events-auto bg-white/85 backdrop-blur-md border border-black/10 rounded-sm w-full sm:w-auto max-w-full"
           style={{
             padding: 'var(--feature-pad)',
           }}
@@ -171,7 +173,7 @@ export function Hero({ onContactClick, onExploreClick }: HeroProps) {
               />
             </div>
             <div
-              className="font-jakarta font-semibold uppercase tracking-[0.14em] sm:tracking-[0.18em] text-black leading-snug flex flex-col"
+              className="font-jakarta font-semibold uppercase tracking-[0.12em] sm:tracking-[0.18em] text-black leading-snug flex flex-col"
               style={{ fontSize: 'var(--body)' }}
             >
               <span>AUTONOMOUS SYSTEMS.</span>
@@ -186,10 +188,11 @@ export function Hero({ onContactClick, onExploreClick }: HeroProps) {
         id="mobile-series-indicator"
         className="mt-4 sm:mt-8 self-start select-none pointer-events-auto flex items-center gap-3"
       >
-        <span className="font-jakarta uppercase text-[0.62rem] sm:text-[0.65rem] font-bold tracking-widest text-gray-500 border-b border-gray-300 pb-0.5">
+        <span className="font-jakarta uppercase text-[0.62rem] sm:text-[0.68rem] font-bold tracking-widest text-gray-500 border-b border-gray-300 pb-0.5">
           SERIES 2026 / NOIR AUTOMATION ARCHIVE
         </span>
       </div>
     </div>
   );
 }
+
