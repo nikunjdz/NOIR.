@@ -20,7 +20,7 @@ export function ScrollVideoSection() {
   const framesCacheRef = useRef<ImageBitmap[]>([]);
   const isCachingDoneRef = useRef(false);
 
-  // Draw image or video with crisp object-cover centering
+  // Draw image or video with crisp object-cover centering and mobile portrait focal alignment
   const renderFrame = useCallback((source: CanvasImageSource) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -41,7 +41,13 @@ export function ScrollVideoSection() {
 
     const drawWidth = sourceWidth * ratio;
     const drawHeight = sourceHeight * ratio;
-    const shiftX = (canvasWidth - drawWidth) / 2;
+
+    // In wide desktop recordings, the subject (model) is positioned at ~24% from the left.
+    // In mobile portrait mode, center on the model and crop out the right side containing desktop artifacts.
+    const isPortrait = canvasWidth < canvasHeight || canvasWidth < 768;
+    const focalX = isPortrait ? 0.24 : 0.5;
+    const idealShiftX = canvasWidth * 0.5 - drawWidth * focalX;
+    const shiftX = Math.min(0, Math.max(canvasWidth - drawWidth, idealShiftX));
     const shiftY = (canvasHeight - drawHeight) / 2;
 
     ctx.drawImage(source, 0, 0, sourceWidth, sourceHeight, shiftX, shiftY, drawWidth, drawHeight);
@@ -324,7 +330,7 @@ export function ScrollVideoSection() {
             webkit-playsinline="true"
             preload="auto"
             poster="/gpttt_aligned_to_bg1.png"
-            className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+            className="absolute inset-0 w-full h-full object-cover object-[24%_center] sm:object-center pointer-events-none"
           />
 
           {/* High-Performance Canvas Display Layer */}
@@ -338,7 +344,7 @@ export function ScrollVideoSection() {
         </div>
 
         {/* Minimal Floating Top Telemetry Bar (Mobile Safe-Zone Aware) */}
-        <div className="absolute top-[calc(var(--header-height,3.75rem)+0.5rem)] sm:top-20 left-3 right-3 sm:left-10 sm:right-10 z-30 flex items-center justify-between pointer-events-none">
+        <div className="absolute top-[calc(var(--header-height,3.5rem)+0.75rem)] sm:top-20 left-3 right-3 sm:left-10 sm:right-10 z-30 flex items-center justify-between pointer-events-none">
           <div className="flex items-center gap-2 font-mono text-[0.62rem] sm:text-xs tracking-widest text-black bg-white/95 backdrop-blur-xl px-2.5 sm:px-3 py-1.5 rounded-full border border-black/15 shadow-xs">
             <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-black animate-pulse" />
             <span className="font-bold">SYSTEM SCROLL</span>
@@ -354,7 +360,7 @@ export function ScrollVideoSection() {
         </div>
 
         {/* Floating Minimal 3D Kinetic Text Overlays - Responsive Box */}
-        <div className="relative z-30 w-full max-w-2xl px-3 sm:px-6 md:px-8 flex flex-col items-center justify-center pointer-events-none">
+        <div className="relative z-30 w-full max-w-2xl px-3 sm:px-6 md:px-8 flex flex-col items-center justify-center pointer-events-none mt-6 sm:mt-0">
           {SCROLL_BEATS.map((beat, idx) => {
             const style = getBeatStyle(idx);
 
@@ -364,7 +370,7 @@ export function ScrollVideoSection() {
                 className="absolute left-2.5 right-2.5 sm:left-auto sm:right-auto sm:w-[460px] md:w-[520px] mx-auto pointer-events-auto transition-none max-w-full"
                 style={style}
               >
-                <div className="relative bg-white/95 backdrop-blur-2xl border border-black/15 p-4 sm:p-6 md:p-7 rounded-sm shadow-[0_15px_45px_rgba(0,0,0,0.12)]">
+                <div className="relative bg-white/95 backdrop-blur-2xl border border-black/15 p-4 sm:p-6 md:p-7 rounded-sm shadow-[0_15px_45px_rgba(0,0,0,0.14)]">
                   {/* Four Corner Brackets */}
                   <div className="absolute top-0 left-0 text-black">
                     <CornerTopLeft style={{ width: '11px', height: '11px' }} />
@@ -414,7 +420,7 @@ export function ScrollVideoSection() {
         </div>
 
         {/* Minimal Bottom Indicators */}
-        <div className="absolute bottom-3 sm:bottom-6 left-3 right-3 sm:left-10 sm:right-10 z-30 flex items-center justify-between pointer-events-none font-mono text-[0.62rem] sm:text-xs text-zinc-700">
+        <div className="absolute bottom-4 sm:bottom-6 left-3 right-3 sm:left-10 sm:right-10 z-30 flex items-center justify-between pointer-events-none font-mono text-[0.62rem] sm:text-xs text-zinc-700">
           <div className="flex items-center gap-1.5 bg-white/95 backdrop-blur-xl px-2.5 sm:px-3 py-1.5 rounded-full border border-black/15 shadow-xs">
             <Activity className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-black shrink-0" />
             <span>FRAME SYNC: 60FPS</span>

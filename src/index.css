@@ -8,27 +8,27 @@
 }
 
 :root {
-  --header-height: clamp(3.5rem, 5.5vh, 4.25rem);
-  --pad-x: clamp(1rem, 4vw, 5rem);
-  --pad-y: clamp(1rem, 3vh, 4rem);
+  --header-height: clamp(3.5rem, 5vh, 4.25rem);
+  --pad-x: clamp(1rem, 4vw, 4.5rem);
+  --pad-y: clamp(1rem, 2.5vh, 3.5rem);
   --header-pt: clamp(0.75rem, 1.8vh, 1.25rem);
   --gap-nav: clamp(1rem, 2.2vw, 2.25rem);
-  --logo: clamp(1.15rem, 1.2vw + 0.75rem, 1.85rem);
-  --logo-deg: clamp(0.6rem, 0.4vw + 0.4rem, 0.85rem);
-  --nav: clamp(0.65rem, 0.35vw + 0.5rem, 0.875rem);
-  --headline: clamp(1.6rem, 6.2vw + 0.1rem, 4.8rem);
-  --body: clamp(0.72rem, 0.35vw + 0.52rem, 0.875rem);
-  --micro: clamp(0.55rem, 0.25vw + 0.45rem, 0.7rem);
-  --btn-px: clamp(0.85rem, 1.3vw, 1.6rem);
-  --btn-py: clamp(0.5rem, 0.85vh, 0.8rem);
+  --logo: clamp(1.2rem, 1.4vw + 0.8rem, 1.85rem);
+  --logo-deg: clamp(0.65rem, 0.4vw + 0.45rem, 0.85rem);
+  --nav: clamp(0.7rem, 0.35vw + 0.55rem, 0.875rem);
+  --headline: clamp(1.65rem, 7.5vw, 4.8rem);
+  --body: clamp(0.75rem, 0.35vw + 0.55rem, 0.875rem);
+  --micro: clamp(0.6rem, 0.25vw + 0.5rem, 0.72rem);
+  --btn-px: clamp(0.9rem, 1.3vw, 1.6rem);
+  --btn-py: clamp(0.55rem, 0.85vh, 0.8rem);
   --btn-gap: clamp(0.45rem, 0.9vw, 0.85rem);
-  --feature-pad: clamp(0.75rem, 1.4vw, 1.4rem);
+  --feature-pad: clamp(0.85rem, 1.4vw, 1.4rem);
   --feature-min: clamp(10rem, 15vw, 17rem);
   --globe: clamp(1.6rem, 2.2vw + 0.5rem, 2.75rem);
-  --checker-w: clamp(1.6rem, 3.2vw, 4.2rem);
-  --checker-h: clamp(0.8rem, 1.6vw, 2.1rem);
-  --corner: clamp(0.5rem, 0.35vw + 0.3rem, 0.85rem);
-  --icon: clamp(0.8rem, 0.55vw + 0.55rem, 1.15rem);
+  --checker-w: clamp(1.5rem, 3.5vw, 3.8rem);
+  --checker-h: clamp(0.75rem, 1.75vw, 1.9rem);
+  --corner: clamp(0.55rem, 0.35vw + 0.35rem, 0.85rem);
+  --icon: clamp(0.85rem, 0.55vw + 0.6rem, 1.15rem);
   --drawer-pad: clamp(1.25rem, 2.5vw, 2.25rem);
   --drawer-max: clamp(20rem, 32vw, 32rem);
   --section-gap: clamp(0.75rem, 1.5vh, 1.5rem);

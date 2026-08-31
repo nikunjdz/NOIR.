@@ -86,7 +86,7 @@ export default function App() {
       className="min-h-screen bg-white text-black font-jakarta flex flex-col relative overflow-x-clip selection:bg-red-600 selection:text-white"
     >
       {/* 1. White Starting Theme Hero Section with Interactive Mouse Spotlight Background */}
-      <div className="relative w-full min-h-screen flex flex-col justify-between bg-white">
+      <div className="relative w-full min-h-[100dvh] flex flex-col justify-between bg-white">
         <ImageRevealBackground />
 
         {/* Page Header */}

@@ -107,10 +107,9 @@ export function ImageRevealBackground() {
       {/* 1. Base Layer (Image 1) */}
       <div
         id="bg-base-layer"
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        className="absolute inset-0 bg-cover bg-no-repeat bg-[center_top] sm:bg-center"
         style={{
           backgroundImage: `url(${BG_IMAGE_1})`,
-          backgroundPosition: 'center center',
         }}
       />
 
@@ -118,10 +117,9 @@ export function ImageRevealBackground() {
       <div
         ref={revealLayerRef}
         id="bg-reveal-layer"
-        className="absolute inset-0 bg-cover bg-no-repeat"
+        className="absolute inset-0 bg-cover bg-no-repeat bg-[center_top] sm:bg-center"
         style={{
           backgroundImage: `url(${BG_IMAGE_2})`,
-          backgroundPosition: 'center calc(50% + 10px)',
         }}
       />
 
