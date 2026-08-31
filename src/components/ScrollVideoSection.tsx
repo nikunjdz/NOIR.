@@ -42,10 +42,9 @@ export function ScrollVideoSection() {
     const drawWidth = sourceWidth * ratio;
     const drawHeight = sourceHeight * ratio;
 
-    // In wide desktop recordings, the subject (model) is positioned at ~24% from the left.
-    // In mobile portrait mode, center on the model and crop out the right side containing desktop artifacts.
+    // In wide video recordings, center precisely on the model's face (at ~46% horizontal position)
     const isPortrait = canvasWidth < canvasHeight || canvasWidth < 768;
-    const focalX = isPortrait ? 0.24 : 0.5;
+    const focalX = isPortrait ? 0.46 : 0.5;
     const idealShiftX = canvasWidth * 0.5 - drawWidth * focalX;
     const shiftX = Math.min(0, Math.max(canvasWidth - drawWidth, idealShiftX));
     const shiftY = (canvasHeight - drawHeight) / 2;
@@ -330,7 +329,7 @@ export function ScrollVideoSection() {
             webkit-playsinline="true"
             preload="auto"
             poster="/gpttt_aligned_to_bg1.png"
-            className="absolute inset-0 w-full h-full object-cover object-[24%_center] sm:object-center pointer-events-none"
+            className="absolute inset-0 w-full h-full object-cover object-[46%_center] sm:object-center pointer-events-none"
           />
 
           {/* High-Performance Canvas Display Layer */}
