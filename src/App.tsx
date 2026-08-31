@@ -16,17 +16,21 @@ export default function App() {
   const [selectedService, setSelectedService] = useState<string>('N8N Workflow Automations');
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
-  // Initialize Lenis for luxurious buttery smooth scrolling
+  // Initialize Lenis for luxurious buttery smooth scrolling (desktop only)
   useEffect(() => {
+    // On touch devices, Lenis competes with native momentum scroll and causes
+    // the scroll-scrub video section to double-ease and feel laggy.
+    // Native scroll on iOS/Android is already perfectly smooth.
     const isTouch = typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
+    if (isTouch) return; // Skip Lenis on mobile — use native scroll
+
     const lenis = new Lenis({
-      duration: isTouch ? 0.9 : 1.0,
+      duration: 1.0,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
       wheelMultiplier: 0.95,
-      touchMultiplier: 1.1,
       infinite: false,
     });
 

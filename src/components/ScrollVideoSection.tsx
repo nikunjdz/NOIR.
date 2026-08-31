@@ -3,22 +3,28 @@ import { SCROLL_BEATS, VIDEO_SRC } from '../data';
 import { CornerTopLeft, CornerTopRight, CornerBottomLeft, CornerBottomRight } from './Svgs';
 import { Zap, Activity, Cpu } from 'lucide-react';
 
+// Detect mobile once — used throughout for branching mobile vs desktop codepath
+const IS_MOBILE =
+  typeof window !== 'undefined' &&
+  (/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || window.innerWidth < 768);
+
+// More frames = smoother scrub; balanced against decode time
+const TOTAL_FRAMES = IS_MOBILE ? 60 : 80;
+
 export function ScrollVideoSection() {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [progress, setProgress] = useState(0);
   const [activeBeatIndex, setActiveBeatIndex] = useState(0);
-  const [, setIsVideoLoaded] = useState(false);
+  const [cacheReady, setCacheReady] = useState(false);
 
   const targetProgressRef = useRef(0);
   const currentProgressRef = useRef(0);
-  const isSeekingRef = useRef(false);
-  const seekTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Cached frame buffer for instantaneous 0ms bidirectional (up & down) scrubbing on ALL devices (Mobile + Desktop)
-  const framesCacheRef = useRef<ImageBitmap[]>([]);
-  const isCachingDoneRef = useRef(false);
+  // Pre-decoded frame cache: ImageBitmaps for instant GPU blitting on mobile
+  const framesCacheRef = useRef<(ImageBitmap | null)[]>([]);
+  const framesReadyCountRef = useRef(0);
 
   // Draw image or video with crisp object-cover centering and mobile portrait focal alignment
   const renderFrame = useCallback((source: CanvasImageSource) => {
@@ -31,8 +37,16 @@ export function ScrollVideoSection() {
     const canvasHeight = canvas.height;
     if (canvasWidth === 0 || canvasHeight === 0) return;
 
-    const sourceWidth = (source as any).width || (source as any).videoWidth;
-    const sourceHeight = (source as any).height || (source as any).videoHeight;
+    const sourceWidth =
+      (source as HTMLVideoElement).videoWidth ||
+      (source as HTMLImageElement).width ||
+      (source as ImageBitmap).width ||
+      0;
+    const sourceHeight =
+      (source as HTMLVideoElement).videoHeight ||
+      (source as HTMLImageElement).height ||
+      (source as ImageBitmap).height ||
+      0;
     if (!sourceWidth || !sourceHeight) return;
 
     const hRatio = canvasWidth / sourceWidth;
@@ -68,7 +82,9 @@ export function ScrollVideoSection() {
     }
   }, []);
 
-  // High-performance universal background frame pre-decoder for silky 60FPS mobile & desktop scrubbing
+  // ─── Pre-decode all video frames into GPU-ready ImageBitmaps ─────────────
+  // KEY FIX: on mobile we never seek the live <video> during scroll.
+  // We blit pre-decoded ImageBitmaps which is ~10x faster on iOS/Android.
   useEffect(() => {
     let isMounted = true;
     const offscreenVideo = document.createElement('video');
@@ -77,22 +93,25 @@ export function ScrollVideoSection() {
     offscreenVideo.playsInline = true;
     (offscreenVideo as any).webkitPlaysInline = true;
     offscreenVideo.preload = 'auto';
+    offscreenVideo.crossOrigin = 'anonymous';
 
-    // Sample count tailored for instant memory blitting without heavy footprint (~10-15MB RAM)
-    const isMobile = typeof window !== 'undefined' && (window.innerWidth < 768 || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent));
-    const TOTAL_SAMPLES = isMobile ? 36 : 48;
-    const cachedBitmaps: ImageBitmap[] = [];
+    const cache: (ImageBitmap | null)[] = new Array(TOTAL_FRAMES).fill(null);
+    framesCacheRef.current = cache;
+    framesReadyCountRef.current = 0;
 
     const captureFrames = async () => {
-      if (!isMounted || !offscreenVideo.duration) return;
+      if (!isMounted) return;
       const duration = offscreenVideo.duration;
+      if (!duration || isNaN(duration)) return;
 
-      for (let i = 0; i < TOTAL_SAMPLES; i++) {
+      for (let i = 0; i < TOTAL_FRAMES; i++) {
         if (!isMounted) break;
-        const targetTime = (i / (TOTAL_SAMPLES - 1)) * (duration - 0.05);
+
+        const targetTime = (i / (TOTAL_FRAMES - 1)) * (duration - 0.05);
 
         await new Promise<void>((resolve) => {
-          const timeout = setTimeout(resolve, 150); // safety fallback timeout
+          // Mobile needs longer timeout per seek
+          const timeout = setTimeout(resolve, IS_MOBILE ? 350 : 150);
           const onSeeked = () => {
             clearTimeout(timeout);
             offscreenVideo.removeEventListener('seeked', onSeeked);
@@ -102,53 +121,62 @@ export function ScrollVideoSection() {
           offscreenVideo.currentTime = targetTime;
         });
 
-        if (offscreenVideo.videoWidth > 0) {
-          try {
-            if ('createImageBitmap' in window) {
-              const bitmap = await createImageBitmap(offscreenVideo);
-              cachedBitmaps.push(bitmap);
-            } else {
-              // Fallback for older iOS Safari
-              const offCanvas = document.createElement('canvas');
-              offCanvas.width = offscreenVideo.videoWidth;
-              offCanvas.height = offscreenVideo.videoHeight;
-              const ctx = offCanvas.getContext('2d');
-              if (ctx) {
-                ctx.drawImage(offscreenVideo, 0, 0);
-                const bitmap = await createImageBitmap(offCanvas);
-                cachedBitmaps.push(bitmap);
-              }
-            }
-          } catch {
-            // gracefully continue
+        if (!offscreenVideo.videoWidth) continue;
+
+        try {
+          let bitmap: ImageBitmap;
+          if ('createImageBitmap' in window) {
+            bitmap = await createImageBitmap(offscreenVideo);
+          } else {
+            // Fallback for old iOS Safari that doesn't support createImageBitmap on video
+            const tmp = document.createElement('canvas');
+            tmp.width = offscreenVideo.videoWidth;
+            tmp.height = offscreenVideo.videoHeight;
+            const ctx = tmp.getContext('2d');
+            if (!ctx) continue;
+            ctx.drawImage(offscreenVideo, 0, 0);
+            bitmap = await createImageBitmap(tmp);
           }
+
+          cache[i] = bitmap;
+          framesReadyCountRef.current = i + 1;
+
+          // Show first frame immediately on canvas
+          if (i === 0 && isMounted) {
+            updateCanvasDimensions();
+            renderFrame(bitmap);
+          }
+
+          // Signal ready once 6 frames decoded — RAF loop can start using cache
+          if (i === 5 && isMounted) {
+            setCacheReady(true);
+          }
+        } catch {
+          // silently continue on decode failure
         }
       }
 
-      if (isMounted && cachedBitmaps.length > 5) {
-        framesCacheRef.current = cachedBitmaps;
-        isCachingDoneRef.current = true;
-        // Paint initial frame immediately
-        if (cachedBitmaps[0]) {
-          renderFrame(cachedBitmaps[0]);
-        }
-      }
+      if (isMounted) setCacheReady(true);
     };
 
-    const handleLoadedData = () => {
-      captureFrames().catch(() => {});
-    };
+    const handleLoaded = () => captureFrames().catch(() => {});
 
-    offscreenVideo.addEventListener('loadeddata', handleLoadedData);
+    offscreenVideo.addEventListener('loadeddata', handleLoaded, { once: true });
+    // Some mobile browsers only fire canplay, not loadeddata
+    offscreenVideo.addEventListener('canplay', handleLoaded, { once: true });
 
     return () => {
       isMounted = false;
-      offscreenVideo.removeEventListener('loadeddata', handleLoadedData);
+      offscreenVideo.removeEventListener('loadeddata', handleLoaded);
+      offscreenVideo.removeEventListener('canplay', handleLoaded);
       offscreenVideo.src = '';
+      // Release GPU memory for all cached bitmaps
+      (framesCacheRef.current as (ImageBitmap | null)[]).forEach((bmp) => bmp?.close?.());
+      framesCacheRef.current = [];
     };
-  }, [renderFrame]);
+  }, [renderFrame, updateCanvasDimensions]);
 
-  // Initialize main video element for hardware-accelerated mobile scrubbing
+  // ─── Initialize the visible video element (desktop live-seek fallback) ─────
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
@@ -158,40 +186,31 @@ export function ScrollVideoSection() {
     (video as any).webkitPlaysInline = true;
     video.preload = 'auto';
 
-    // Prime the video on mobile to unlock hardware decoding immediately
     const primeVideo = async () => {
       try {
         await video.play();
         video.pause();
       } catch {
-        // Fallback for strict browser policies
+        // Browser policy block — fine, canvas is our display layer
       }
-      setIsVideoLoaded(true);
       updateCanvasDimensions();
-      renderFrame(video);
+      // Only render video directly on desktop; mobile uses bitmap cache
+      if (!IS_MOBILE) renderFrame(video);
     };
 
-    const handleLoaded = () => {
-      primeVideo();
-    };
-
-    const handleSeeked = () => {
-      renderFrame(video);
-    };
+    const handleLoaded = () => primeVideo();
+    const handleSeeked = () => { if (!IS_MOBILE) renderFrame(video); };
 
     video.addEventListener('loadedmetadata', handleLoaded);
     video.addEventListener('loadeddata', handleLoaded);
     video.addEventListener('canplay', handleLoaded);
     video.addEventListener('seeked', handleSeeked);
-    video.addEventListener('timeupdate', handleSeeked);
 
-    if (video.readyState >= 2) {
-      primeVideo();
-    }
+    if (video.readyState >= 2) primeVideo();
 
-    // Modern browser requestVideoFrameCallback hook for instant 60FPS canvas synchronization
+    // requestVideoFrameCallback: near-zero-latency desktop canvas sync
     let rvfcId: number;
-    if ('requestVideoFrameCallback' in video) {
+    if (!IS_MOBILE && 'requestVideoFrameCallback' in video) {
       const onFrame = () => {
         renderFrame(video);
         rvfcId = (video as any).requestVideoFrameCallback(onFrame);
@@ -204,14 +223,13 @@ export function ScrollVideoSection() {
       video.removeEventListener('loadeddata', handleLoaded);
       video.removeEventListener('canplay', handleLoaded);
       video.removeEventListener('seeked', handleSeeked);
-      video.removeEventListener('timeupdate', handleSeeked);
       if (rvfcId && 'cancelVideoFrameCallback' in video) {
         (video as any).cancelVideoFrameCallback(rvfcId);
       }
     };
   }, [renderFrame, updateCanvasDimensions]);
 
-  // Main 60FPS Render & Smooth Scrubbing Loop (Buttery smooth on iOS & Android)
+  // ─── Main RAF loop — smooth scroll tracking + frame rendering ─────────────
   useEffect(() => {
     let animId: number;
 
@@ -220,16 +238,16 @@ export function ScrollVideoSection() {
       const rect = containerRef.current.getBoundingClientRect();
       const totalScroll = rect.height - window.innerHeight;
       if (totalScroll <= 0) return;
-
       const raw = Math.max(0, Math.min(1, -rect.top / totalScroll));
       targetProgressRef.current = raw;
     };
 
+    const onResize = () => { onScroll(); updateCanvasDimensions(); };
+
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', () => {
-      onScroll();
-      updateCanvasDimensions();
-    }, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
+    // iOS fires scroll via touchmove — catch it explicitly for section-pinned sticky layout
+    window.addEventListener('touchmove', onScroll, { passive: true });
 
     onScroll();
     updateCanvasDimensions();
@@ -237,9 +255,12 @@ export function ScrollVideoSection() {
     let lastSeekTime = 0;
 
     const loop = (now: number) => {
-      // Responsive damped interpolation for silky finger tracking
       const diff = targetProgressRef.current - currentProgressRef.current;
-      currentProgressRef.current += diff * 0.15;
+
+      // Mobile: fast damping (0.35) so frames keep up with finger speed.
+      // Desktop: cinematic damping (0.12) for buttery inertia.
+      const damp = IS_MOBILE ? 0.35 : 0.12;
+      currentProgressRef.current += diff * damp;
 
       const p = Math.max(0, Math.min(1, currentProgressRef.current));
       setProgress(p);
@@ -250,20 +271,31 @@ export function ScrollVideoSection() {
       );
       setActiveBeatIndex(beatIdx);
 
-      // Hardware-accelerated continuous video seek synchronization (smooth on mobile)
-      const video = videoRef.current;
-      if (video && video.duration && !isNaN(video.duration)) {
-        const targetTime = Math.max(0.01, Math.min(video.duration - 0.05, p * video.duration));
-        
-        // Seek throttling tailored for 60fps mobile hardware decoders
-        if (Math.abs(video.currentTime - targetTime) > 0.015 && now - lastSeekTime > 16) {
-          lastSeekTime = now;
-          if ('fastSeek' in video && typeof (video as any).fastSeek === 'function') {
-            (video as any).fastSeek(targetTime);
-          } else {
-            video.currentTime = targetTime;
+      if (IS_MOBILE) {
+        // ── Mobile path: blit pre-decoded bitmap (no seek = no lag) ──
+        const cache = framesCacheRef.current;
+        const readyCount = framesReadyCountRef.current;
+        if (readyCount > 0) {
+          const frameIdx = Math.max(
+            0,
+            Math.min(readyCount - 1, Math.round(p * (readyCount - 1)))
+          );
+          const bitmap = cache[frameIdx];
+          if (bitmap) renderFrame(bitmap);
+        }
+      } else {
+        // ── Desktop path: seek live video element ──
+        const video = videoRef.current;
+        if (video && video.duration && !isNaN(video.duration)) {
+          const targetTime = Math.max(0.01, Math.min(video.duration - 0.05, p * video.duration));
+          if (Math.abs(video.currentTime - targetTime) > 0.015 && now - lastSeekTime > 16) {
+            lastSeekTime = now;
+            if ('fastSeek' in video && typeof (video as any).fastSeek === 'function') {
+              (video as any).fastSeek(targetTime);
+            } else {
+              video.currentTime = targetTime;
+            }
           }
-          renderFrame(video);
         }
       }
 
@@ -274,6 +306,8 @@ export function ScrollVideoSection() {
 
     return () => {
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('touchmove', onScroll);
       cancelAnimationFrame(animId);
     };
   }, [renderFrame, updateCanvasDimensions]);
@@ -316,18 +350,28 @@ export function ScrollVideoSection() {
       className="relative w-full bg-white text-black"
       style={{ height: '320vh' }}
     >
-      {/* Sticky Fullscreen Frame */}
-      <div className="sticky top-0 left-0 w-full h-screen overflow-hidden flex items-center justify-center bg-white z-10 p-2 sm:p-4 md:p-6">
-        {/* 3D Pop-up Video Window Container */}
+      {/* Sticky Fullscreen Frame — 100dvh avoids iOS browser chrome clipping */}
+      <div className="sticky top-0 left-0 w-full overflow-hidden flex items-center justify-center bg-white z-10 p-2 sm:p-4 md:p-6" style={{ height: '100dvh' }}>
+        {/* 3D Pop-up Video Window */}
         <div
           className="relative w-full h-full overflow-hidden bg-zinc-950 will-change-transform flex items-center justify-center"
           style={{
             transform: `scale(${videoScale.toFixed(4)})`,
             borderRadius: `${videoRadius.toFixed(1)}px`,
-            boxShadow: `0 20px 70px rgba(0, 0, 0, ${videoShadowOpacity.toFixed(3)})`,
+            boxShadow: `0 20px 70px rgba(0,0,0,${videoShadowOpacity.toFixed(3)})`,
           }}
         >
-          {/* Direct hardware-accelerated video element */}
+          {/* Poster shown while bitmap cache builds — no blank flash */}
+          {!cacheReady && (
+            <img
+              src="/gpttt_aligned_to_bg1.png"
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover object-[46%_center] sm:object-center"
+            />
+          )}
+
+          {/* Video element — visible on desktop, hidden on mobile (canvas does the work) */}
           <video
             ref={videoRef}
             src={VIDEO_SRC}
@@ -335,18 +379,21 @@ export function ScrollVideoSection() {
             playsInline
             // @ts-ignore
             webkit-playsinline="true"
+            x-webkit-airplay="deny"
             preload="auto"
             poster="/gpttt_aligned_to_bg1.png"
             className="absolute inset-0 w-full h-full object-cover object-[46%_center] sm:object-center pointer-events-none"
+            style={{ opacity: IS_MOBILE ? 0 : 1 }}
           />
 
-          {/* High-Performance Canvas Display Layer */}
+          {/* Canvas — the actual display layer on both mobile and desktop */}
           <canvas
             ref={canvasRef}
-            className="relative z-10 w-full h-full object-cover object-center block filter contrast-[1.04] brightness-[1.01] pointer-events-none"
+            className="relative z-10 w-full h-full block pointer-events-none"
+            style={{ objectFit: 'cover', filter: 'contrast(1.04) brightness(1.01)' }}
           />
 
-          {/* Clean ambient vignette */}
+          {/* Ambient vignette */}
           <div className="absolute inset-0 z-20 bg-gradient-to-t from-white/10 via-transparent to-white/15 pointer-events-none" />
         </div>
 
@@ -430,7 +477,7 @@ export function ScrollVideoSection() {
         <div className="absolute bottom-4 sm:bottom-6 left-3 right-3 sm:left-10 sm:right-10 z-30 flex items-center justify-between pointer-events-none font-mono text-[0.62rem] sm:text-xs text-zinc-700">
           <div className="flex items-center gap-1.5 bg-white/95 backdrop-blur-xl px-2.5 sm:px-3 py-1.5 rounded-full border border-black/15 shadow-xs">
             <Activity className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-black shrink-0" />
-            <span>FRAME SYNC: 60FPS</span>
+            <span>FRAME SYNC: {IS_MOBILE ? 'BITMAP' : '60FPS'}</span>
           </div>
 
           <div className="flex items-center gap-1.5 bg-white/95 backdrop-blur-xl px-2.5 sm:px-3 py-1.5 rounded-full border border-black/15 shadow-xs">
