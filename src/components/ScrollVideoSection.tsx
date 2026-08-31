@@ -148,40 +148,55 @@ export function ScrollVideoSection() {
     };
   }, [renderFrame]);
 
-  // Initialize main video element for hardware-accelerated playback & live seek syncing
+  // Initialize main video element for hardware-accelerated mobile scrubbing
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
-    video.pause();
+    video.muted = true;
+    video.playsInline = true;
+    (video as any).webkitPlaysInline = true;
+    video.preload = 'auto';
 
-    const handleLoaded = () => {
+    // Prime the video on mobile to unlock hardware decoding immediately
+    const primeVideo = async () => {
+      try {
+        await video.play();
+        video.pause();
+      } catch {
+        // Fallback for strict browser policies
+      }
       setIsVideoLoaded(true);
       updateCanvasDimensions();
-      if (video.currentTime === 0 && video.duration) {
-        try {
-          video.currentTime = 0.01;
-        } catch {}
-      }
       renderFrame(video);
     };
 
+    const handleLoaded = () => {
+      primeVideo();
+    };
+
     const handleSeeked = () => {
-      isSeekingRef.current = false;
       renderFrame(video);
-      if (seekTimeoutRef.current) {
-        clearTimeout(seekTimeoutRef.current);
-        seekTimeoutRef.current = null;
-      }
     };
 
     video.addEventListener('loadedmetadata', handleLoaded);
     video.addEventListener('loadeddata', handleLoaded);
     video.addEventListener('canplay', handleLoaded);
     video.addEventListener('seeked', handleSeeked);
+    video.addEventListener('timeupdate', handleSeeked);
 
     if (video.readyState >= 2) {
-      handleLoaded();
+      primeVideo();
+    }
+
+    // Modern browser requestVideoFrameCallback hook for instant 60FPS canvas synchronization
+    let rvfcId: number;
+    if ('requestVideoFrameCallback' in video) {
+      const onFrame = () => {
+        renderFrame(video);
+        rvfcId = (video as any).requestVideoFrameCallback(onFrame);
+      };
+      rvfcId = (video as any).requestVideoFrameCallback(onFrame);
     }
 
     return () => {
@@ -189,11 +204,14 @@ export function ScrollVideoSection() {
       video.removeEventListener('loadeddata', handleLoaded);
       video.removeEventListener('canplay', handleLoaded);
       video.removeEventListener('seeked', handleSeeked);
-      if (seekTimeoutRef.current) clearTimeout(seekTimeoutRef.current);
+      video.removeEventListener('timeupdate', handleSeeked);
+      if (rvfcId && 'cancelVideoFrameCallback' in video) {
+        (video as any).cancelVideoFrameCallback(rvfcId);
+      }
     };
   }, [renderFrame, updateCanvasDimensions]);
 
-  // Main 60FPS Render & Smooth Scrubbing Loop (Equal Velocity Up & Down)
+  // Main 60FPS Render & Smooth Scrubbing Loop (Buttery smooth on iOS & Android)
   useEffect(() => {
     let animId: number;
 
@@ -216,10 +234,12 @@ export function ScrollVideoSection() {
     onScroll();
     updateCanvasDimensions();
 
-    const loop = () => {
-      // Symmetrical damped interpolation (0.12 factor) for crisp, responsive response
+    let lastSeekTime = 0;
+
+    const loop = (now: number) => {
+      // Responsive damped interpolation for silky finger tracking
       const diff = targetProgressRef.current - currentProgressRef.current;
-      currentProgressRef.current += diff * 0.12;
+      currentProgressRef.current += diff * 0.15;
 
       const p = Math.max(0, Math.min(1, currentProgressRef.current));
       setProgress(p);
@@ -230,32 +250,20 @@ export function ScrollVideoSection() {
       );
       setActiveBeatIndex(beatIdx);
 
-      // 1. Instant Blit from Pre-cached Frames Buffer if available (0ms lag on iOS & Android)
-      const cache = framesCacheRef.current;
-      if (cache.length > 0) {
-        const frameIndex = Math.min(cache.length - 1, Math.max(0, Math.floor(p * cache.length)));
-        const frame = cache[frameIndex];
-        if (frame) {
-          renderFrame(frame);
-        }
-      }
-
-      // 2. Hardware-Accelerated Video Seek Sync (Active fallback while caching)
+      // Hardware-accelerated continuous video seek synchronization (smooth on mobile)
       const video = videoRef.current;
-      if (video && video.duration && !isSeekingRef.current && video.readyState >= 1) {
+      if (video && video.duration && !isNaN(video.duration)) {
         const targetTime = Math.max(0.01, Math.min(video.duration - 0.05, p * video.duration));
-        if (Math.abs(video.currentTime - targetTime) > 0.03) {
-          isSeekingRef.current = true;
+        
+        // Seek throttling tailored for 60fps mobile hardware decoders
+        if (Math.abs(video.currentTime - targetTime) > 0.015 && now - lastSeekTime > 16) {
+          lastSeekTime = now;
           if ('fastSeek' in video && typeof (video as any).fastSeek === 'function') {
             (video as any).fastSeek(targetTime);
           } else {
             video.currentTime = targetTime;
           }
-          if (seekTimeoutRef.current) clearTimeout(seekTimeoutRef.current);
-          seekTimeoutRef.current = setTimeout(() => {
-            isSeekingRef.current = false;
-            renderFrame(video);
-          }, 45);
+          renderFrame(video);
         }
       }
 
