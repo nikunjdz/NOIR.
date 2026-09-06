@@ -25,12 +25,14 @@ export default function App() {
     if (isTouch) return; // Skip Lenis on mobile — use native scroll
 
     const lenis = new Lenis({
-      duration: 1.0,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      duration: 1.2,
+      // Expo ease-out — fast initial response, graceful deceleration
+      easing: (t) => 1 - Math.pow(1 - t, 4),
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
-      wheelMultiplier: 0.95,
+      // Slightly above 1 so wheel scroll feels instant, not sluggish
+      wheelMultiplier: 1.05,
       infinite: false,
     });
 

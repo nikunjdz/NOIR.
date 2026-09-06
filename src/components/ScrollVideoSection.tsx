@@ -3,13 +3,18 @@ import { SCROLL_BEATS, VIDEO_SRC } from '../data';
 import { CornerTopLeft, CornerTopRight, CornerBottomLeft, CornerBottomRight } from './Svgs';
 import { Zap, Activity, Cpu } from 'lucide-react';
 
-// Detect mobile once — used throughout for branching mobile vs desktop codepath
+// ─── Device detection ─────────────────────────────────────────────────────────
 const IS_MOBILE =
   typeof window !== 'undefined' &&
   (/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || window.innerWidth < 768);
 
 // More frames = smoother scrub; balanced against decode time
-const TOTAL_FRAMES = IS_MOBILE ? 60 : 80;
+const TOTAL_FRAMES = IS_MOBILE ? 80 : 100;
+
+// ─── Smooth easing helper — symmetric for scroll up & down ───────────────────
+function easeInOut(t: number): number {
+  return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+}
 
 export function ScrollVideoSection() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -21,10 +26,15 @@ export function ScrollVideoSection() {
 
   const targetProgressRef = useRef(0);
   const currentProgressRef = useRef(0);
+  // For spring-damped desktop interpolation
+  const velocityRef = useRef(0);
+  const lastRafTimeRef = useRef(0);
 
   // Pre-decoded frame cache: ImageBitmaps for instant GPU blitting on mobile
   const framesCacheRef = useRef<(ImageBitmap | null)[]>([]);
   const framesReadyCountRef = useRef(0);
+  // Track last rendered frame index — avoids redundant canvas blits
+  const lastFrameIdxRef = useRef(-1);
 
   // Draw image or video with crisp object-cover centering and mobile portrait focal alignment
   const renderFrame = useCallback((source: CanvasImageSource) => {
@@ -253,48 +263,77 @@ export function ScrollVideoSection() {
     updateCanvasDimensions();
 
     let lastSeekTime = 0;
+    let lastStateUpdate = 0;
 
     const loop = (now: number) => {
-      const diff = targetProgressRef.current - currentProgressRef.current;
+      // dt in units of one 60fps frame — clamp to avoid huge jump after tab switch
+      const dt = Math.min((now - (lastRafTimeRef.current || now)) / 16.667, 3.0);
+      lastRafTimeRef.current = now;
 
-      // Mobile: fast damping (0.35) so frames keep up with finger speed.
-      // Desktop: cinematic damping (0.12) for buttery inertia.
-      const damp = IS_MOBILE ? 0.35 : 0.12;
-      currentProgressRef.current += diff * damp;
-
-      const p = Math.max(0, Math.min(1, currentProgressRef.current));
-      setProgress(p);
-
-      const beatIdx = Math.min(
-        SCROLL_BEATS.length - 1,
-        Math.max(0, Math.floor(p * SCROLL_BEATS.length))
-      );
-      setActiveBeatIndex(beatIdx);
+      const target = targetProgressRef.current;
+      const current = currentProgressRef.current;
+      const diff = target - current;
 
       if (IS_MOBILE) {
-        // ── Mobile path: blit pre-decoded bitmap (no seek = no lag) ──
+        // Frame-rate-independent lerp — symmetric for scroll up & down
+        // factor ~0.22 per 60fps frame; stays stable at 30fps or 120fps
+        const factor = 1 - Math.pow(0.18, dt);
+        currentProgressRef.current += diff * factor;
+      } else {
+        // Spring-damper: stiffness drives towards target, damping bleeds velocity
+        // Results in natural ease-in / ease-out identical in both scroll directions
+        const stiffness = 7.0;
+        const damping = 0.70;
+        velocityRef.current += diff * stiffness * dt * 0.01;
+        velocityRef.current *= Math.pow(damping, dt);
+        currentProgressRef.current += velocityRef.current * dt * 0.01;
+        // Hard-clamp — prevent overshoot beyond scroll bounds
+        currentProgressRef.current = Math.max(0, Math.min(1, currentProgressRef.current));
+      }
+
+      const p = Math.max(0, Math.min(1, currentProgressRef.current));
+
+      // ── Throttle React state to ~24fps — keeps RAF free from render overhead ──
+      if (now - lastStateUpdate > 42) {
+        lastStateUpdate = now;
+        setProgress(p);
+        const beatIdx = Math.min(
+          SCROLL_BEATS.length - 1,
+          Math.max(0, Math.floor(p * SCROLL_BEATS.length))
+        );
+        setActiveBeatIndex(beatIdx);
+      }
+
+      if (IS_MOBILE) {
+        // ── Mobile: blit pre-decoded bitmap (zero seek lag) ──
         const cache = framesCacheRef.current;
         const readyCount = framesReadyCountRef.current;
         if (readyCount > 0) {
           const frameIdx = Math.max(
             0,
-            Math.min(readyCount - 1, Math.round(p * (readyCount - 1)))
+            Math.min(readyCount - 1, Math.floor(p * (readyCount - 1) + 0.5))
           );
-          const bitmap = cache[frameIdx];
-          if (bitmap) renderFrame(bitmap);
+          // Skip redundant blits — only draw when frame actually changes
+          if (frameIdx !== lastFrameIdxRef.current) {
+            lastFrameIdxRef.current = frameIdx;
+            const bitmap = cache[frameIdx];
+            if (bitmap) renderFrame(bitmap);
+          }
         }
       } else {
-        // ── Desktop path: seek live video element ──
+        // ── Desktop: seek live video — tighter threshold, lower min interval ──
         const video = videoRef.current;
         if (video && video.duration && !isNaN(video.duration)) {
           const targetTime = Math.max(0.01, Math.min(video.duration - 0.05, p * video.duration));
-          if (Math.abs(video.currentTime - targetTime) > 0.015 && now - lastSeekTime > 16) {
+          if (Math.abs(video.currentTime - targetTime) > 0.008 && now - lastSeekTime > 8) {
             lastSeekTime = now;
-            if ('fastSeek' in video && typeof (video as any).fastSeek === 'function') {
-              (video as any).fastSeek(targetTime);
-            } else {
-              video.currentTime = targetTime;
-            }
+            try {
+              if ('fastSeek' in video && typeof (video as any).fastSeek === 'function') {
+                (video as any).fastSeek(targetTime);
+              } else {
+                video.currentTime = targetTime;
+              }
+            } catch { /* ignore seek errors */ }
           }
         }
       }
@@ -312,15 +351,15 @@ export function ScrollVideoSection() {
     };
   }, [renderFrame, updateCanvasDimensions]);
 
-  // Calculate 3D Pop-up Scale & Corner Radius for the Video Window
-  const entryProgress = Math.min(1, progress / 0.12);
-  const exitProgress = Math.max(0, (progress - 0.9) / 0.1);
+  // ─── Video window 3D transform — eased symmetrically ────────────────────────
+  const entryT = easeInOut(Math.min(1, progress / 0.12));
+  const exitT  = easeInOut(Math.max(0, (progress - 0.88) / 0.12));
 
-  const videoScale = 0.94 + entryProgress * 0.06 - exitProgress * 0.04;
-  const videoRadius = Math.max(0, (1 - entryProgress) * 16 + exitProgress * 14);
-  const videoShadowOpacity = (1 - entryProgress * 0.65) * 0.18;
+  const videoScale = 0.93 + entryT * 0.07 - exitT * 0.04;
+  const videoRadius = Math.max(0, (1 - entryT) * 20 + exitT * 16);
+  const videoShadowOpacity = (1 - entryT * 0.6) * 0.18;
 
-  // Calculate slide style for clean floating kinetic transitions (Symmetrical Up & Down)
+  // ─── Beat overlay animation — symmetric translate for scroll up & down ────────
   const getBeatStyle = useCallback((index: number) => {
     const span = 1 / SCROLL_BEATS.length;
     const start = index * span;
@@ -330,16 +369,19 @@ export function ScrollVideoSection() {
     const dist = Math.abs(progress - mid);
     const maxDist = span * 0.55;
     const rawOpacity = Math.max(0, Math.min(1, 1 - dist / maxDist));
-    const opacity = Math.pow(rawOpacity, 1.35);
-    const translateY = Math.max(-16, Math.min(16, (progress - mid) * 24));
+    // Steeper power = crisper fade transitions
+    const opacity = Math.pow(rawOpacity, 1.2);
+    // Symmetric: proportional to distance from beat centre — same feel up & down
+    const translateY = Math.max(-18, Math.min(18, (progress - mid) / span * 18));
     const scale = 0.97 + opacity * 0.03;
 
     return {
       opacity,
-      transform: `translate3d(0, ${translateY.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`,
-      pointerEvents: opacity > 0.4 ? ('auto' as const) : ('none' as const),
+      transform: `translate3d(0, ${translateY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`,
+      pointerEvents: opacity > 0.35 ? ('auto' as const) : ('none' as const),
       willChange: 'transform, opacity',
       visibility: opacity < 0.01 ? ('hidden' as const) : ('visible' as const),
+      transition: 'none',
     };
   }, [progress]);
 
@@ -354,11 +396,12 @@ export function ScrollVideoSection() {
       <div className="sticky top-0 left-0 w-full overflow-hidden flex items-center justify-center bg-white z-10 p-2 sm:p-4 md:p-6" style={{ height: '100dvh' }}>
         {/* 3D Pop-up Video Window */}
         <div
-          className="relative w-full h-full overflow-hidden bg-zinc-950 will-change-transform flex items-center justify-center"
+          className="relative w-full h-full overflow-hidden bg-zinc-950 flex items-center justify-center"
           style={{
-            transform: `scale(${videoScale.toFixed(4)})`,
-            borderRadius: `${videoRadius.toFixed(1)}px`,
+            transform: `scale(${videoScale.toFixed(5)})`,
+            borderRadius: `${videoRadius.toFixed(2)}px`,
             boxShadow: `0 20px 70px rgba(0,0,0,${videoShadowOpacity.toFixed(3)})`,
+            willChange: 'transform, border-radius',
           }}
         >
           {/* Poster shown while bitmap cache builds — no blank flash */}
