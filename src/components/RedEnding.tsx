@@ -1,28 +1,7 @@
-import { useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
 
+
 export function RedEnding() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (video) {
-      video.muted = true;
-      video.playsInline = true;
-      (video as any).webkitPlaysInline = true;
-      const tryPlay = () => {
-        video.play().catch(() => {});
-      };
-      tryPlay();
-      video.addEventListener('loadedmetadata', tryPlay);
-      video.addEventListener('canplay', tryPlay);
-      return () => {
-        video.removeEventListener('loadedmetadata', tryPlay);
-        video.removeEventListener('canplay', tryPlay);
-      };
-    }
-  }, []);
-
   return (
     <section
       id="red-manifesto-section"
@@ -76,7 +55,7 @@ export function RedEnding() {
             transition={{ duration: 1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
             className="font-marck text-white text-[58px] sm:text-[88px] md:text-[115px] leading-none mb-[16px] sm:mb-[28px] select-none"
           >
-            S.P.D
+            N.J.O
           </motion.div>
 
           {/* d) Two paragraphs (Title Case, font-light) */}
@@ -100,37 +79,7 @@ export function RedEnding() {
         </div>
       </div>
 
-      {/* 2. Bottom Video with Red Gradient Blend & Attached Visual */}
-      <div className="relative w-full shrink-0 overflow-hidden">
-        {/* 100px gradient overlay at the top of the video fades from #FF0000 to transparent */}
-        <div className="absolute top-0 left-0 w-full h-[80px] sm:h-[100px] bg-gradient-to-b from-[#FF0000] to-transparent z-10 pointer-events-none" />
 
-        <div className="relative w-full max-w-4xl mx-auto flex flex-col items-center justify-center">
-          {/* Cloudinary Video with Native Aspect Ratio */}
-          <video
-            ref={videoRef}
-            autoPlay
-            loop
-            muted
-            playsInline
-            // @ts-ignore
-            webkit-playsinline="true"
-            poster="/create_things.png"
-            className="w-full h-auto block object-contain mx-auto pointer-events-none"
-          >
-            <source
-              src="https://res.cloudinary.com/daklr2whx/video/upload/v1778602552/track-video_2_s9lp53.mp4"
-              type="video/mp4"
-            />
-            {/* Attached Graphic fallback */}
-            <img
-              src="/create_things.png"
-              alt="Create the things you wish existed"
-              className="w-full max-w-md h-auto block object-contain mx-auto py-8"
-            />
-          </video>
-        </div>
-      </div>
     </section>
   );
 }
