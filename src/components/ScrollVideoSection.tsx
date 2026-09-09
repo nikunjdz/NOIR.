@@ -8,12 +8,17 @@ const IS_MOBILE =
   typeof window !== 'undefined' &&
   (/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) || window.innerWidth < 768);
 
-// More frames = smoother scrub; balanced against decode time
-const TOTAL_FRAMES = IS_MOBILE ? 80 : 100;
+// More frames = smoother scrub on mobile; desktop uses live seek
+const TOTAL_FRAMES = IS_MOBILE ? 90 : 60;
 
-// ─── Smooth easing helper — symmetric for scroll up & down ───────────────────
+// ─── Smooth easing helpers ────────────────────────────────────────────────────
 function easeInOut(t: number): number {
   return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+}
+
+// Exponential ease-out — snappier entry, silky deceleration
+function easeOutExpo(t: number): number {
+  return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
 }
 
 export function ScrollVideoSection() {
@@ -120,8 +125,8 @@ export function ScrollVideoSection() {
         const targetTime = (i / (TOTAL_FRAMES - 1)) * (duration - 0.05);
 
         await new Promise<void>((resolve) => {
-          // Mobile needs longer timeout per seek
-          const timeout = setTimeout(resolve, IS_MOBILE ? 350 : 150);
+          // Mobile needs longer timeout per seek — iOS can be slow
+          const timeout = setTimeout(resolve, IS_MOBILE ? 300 : 120);
           const onSeeked = () => {
             clearTimeout(timeout);
             offscreenVideo.removeEventListener('seeked', onSeeked);
@@ -275,15 +280,17 @@ export function ScrollVideoSection() {
       const diff = target - current;
 
       if (IS_MOBILE) {
-        // Frame-rate-independent lerp — symmetric for scroll up & down
-        // factor ~0.22 per 60fps frame; stays stable at 30fps or 120fps
-        const factor = 1 - Math.pow(0.18, dt);
+        // Frame-rate-independent lerp tuned for 60fps mobile screens.
+        // Math.pow(0.06, dt) → ~94% of diff closes per frame at 60fps
+        // — aggressive enough to feel instant, not laggy.
+        const factor = 1 - Math.pow(0.06, dt);
         currentProgressRef.current += diff * factor;
+        currentProgressRef.current = Math.max(0, Math.min(1, currentProgressRef.current));
       } else {
-        // Spring-damper: stiffness drives towards target, damping bleeds velocity
-        // Results in natural ease-in / ease-out identical in both scroll directions
-        const stiffness = 7.0;
-        const damping = 0.70;
+        // Critically-damped spring: snappy response, no overshoot
+        // stiffness=9 makes it more responsive than old 7; damping=0.65 keeps it tight
+        const stiffness = 9.0;
+        const damping = 0.65;
         velocityRef.current += diff * stiffness * dt * 0.01;
         velocityRef.current *= Math.pow(damping, dt);
         currentProgressRef.current += velocityRef.current * dt * 0.01;
@@ -321,11 +328,13 @@ export function ScrollVideoSection() {
           }
         }
       } else {
-        // ── Desktop: seek live video — tighter threshold, lower min interval ──
+        // ── Desktop: seek live video — minimise threshold for frame-accurate scrub ──
         const video = videoRef.current;
         if (video && video.duration && !isNaN(video.duration)) {
           const targetTime = Math.max(0.01, Math.min(video.duration - 0.05, p * video.duration));
-          if (Math.abs(video.currentTime - targetTime) > 0.008 && now - lastSeekTime > 8) {
+          // 0.005s threshold = ~⅓ frame at 60fps — effectively frame-perfect scrubbing
+          // 6ms min-interval prevents hammering the decoder while still being responsive
+          if (Math.abs(video.currentTime - targetTime) > 0.005 && now - lastSeekTime > 6) {
             lastSeekTime = now;
             try {
               if ('fastSeek' in video && typeof (video as any).fastSeek === 'function') {
@@ -352,12 +361,12 @@ export function ScrollVideoSection() {
   }, [renderFrame, updateCanvasDimensions]);
 
   // ─── Video window 3D transform — eased symmetrically ────────────────────────
-  const entryT = easeInOut(Math.min(1, progress / 0.12));
-  const exitT  = easeInOut(Math.max(0, (progress - 0.88) / 0.12));
+  const entryT = easeOutExpo(Math.min(1, progress / 0.10));
+  const exitT  = easeInOut(Math.max(0, (progress - 0.90) / 0.10));
 
-  const videoScale = 0.93 + entryT * 0.07 - exitT * 0.04;
-  const videoRadius = Math.max(0, (1 - entryT) * 20 + exitT * 16);
-  const videoShadowOpacity = (1 - entryT * 0.6) * 0.18;
+  const videoScale = 0.92 + entryT * 0.08 - exitT * 0.04;
+  const videoRadius = Math.max(0, (1 - entryT) * 24 + exitT * 16);
+  const videoShadowOpacity = (1 - entryT * 0.65) * 0.2;
 
   // ─── Beat overlay animation — symmetric translate for scroll up & down ────────
   const getBeatStyle = useCallback((index: number) => {
@@ -404,14 +413,26 @@ export function ScrollVideoSection() {
             willChange: 'transform, border-radius',
           }}
         >
-          {/* Poster shown while bitmap cache builds — no blank flash */}
+          {/* Poster + shimmer shown while bitmap cache builds — no blank flash */}
           {!cacheReady && (
-            <img
-              src="/gpttt_aligned_to_bg1.png"
-              alt=""
-              aria-hidden="true"
-              className="absolute inset-0 w-full h-full object-cover object-[46%_center] sm:object-center"
-            />
+            <>
+              <img
+                src="/gpttt_aligned_to_bg1.png"
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover object-[46%_center] sm:object-center"
+                style={{ transition: 'opacity 0.4s ease' }}
+              />
+              {/* Loading shimmer overlay */}
+              <div
+                className="absolute inset-0 z-10 pointer-events-none"
+                style={{
+                  background: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.06) 50%, transparent 100%)',
+                  backgroundSize: '200% 100%',
+                  animation: 'shimmer 1.6s infinite',
+                }}
+              />
+            </>
           )}
 
           {/* Video element — visible on desktop, hidden on mobile (canvas does the work) */}

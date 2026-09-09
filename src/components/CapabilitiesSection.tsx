@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { ArrowUpRight, CheckCircle2, Play, ExternalLink, PhoneCall, MessageSquare, Globe } from 'lucide-react';
 import { PROVEN_PROJECTS } from '../data';
 import {
@@ -12,6 +13,32 @@ interface CapabilitiesSectionProps {
 }
 
 export function CapabilitiesSection({ onSelectService }: CapabilitiesSectionProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // Scroll-reveal: fade + slide-up each card when it enters the viewport
+  useEffect(() => {
+    const revealEls = sectionRef.current?.querySelectorAll<HTMLElement>('[data-reveal]');
+    if (!revealEls || revealEls.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const el = entry.target as HTMLElement;
+            const delay = el.dataset.revealDelay ?? '0';
+            el.style.transitionDelay = `${delay}ms`;
+            el.classList.add('scroll-reveal-visible');
+            observer.unobserve(el);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    );
+
+    revealEls.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
   const capabilities = [
     {
       id: 'voice-n8n',
@@ -65,6 +92,7 @@ export function CapabilitiesSection({ onSelectService }: CapabilitiesSectionProp
 
   return (
     <section
+      ref={sectionRef}
       id="capabilities-section"
       className="relative z-20 w-full bg-white text-black py-16 sm:py-24 md:py-28 border-t border-black/5"
       style={{
@@ -73,7 +101,11 @@ export function CapabilitiesSection({ onSelectService }: CapabilitiesSectionProp
     >
       <div className="max-w-6xl mx-auto">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-10 sm:mb-14">
+        <div
+          data-reveal
+          data-reveal-delay="0"
+          className="reveal-item flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-10 sm:mb-14"
+        >
           <div>
             <div className="flex items-center gap-2 font-mono text-[0.65rem] sm:text-[0.7rem] uppercase tracking-widest text-zinc-500 mb-1.5">
               <span className="w-1.5 h-1.5 bg-black rounded-full" />
@@ -91,10 +123,12 @@ export function CapabilitiesSection({ onSelectService }: CapabilitiesSectionProp
 
         {/* 3 Pillar Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 mb-16 sm:mb-20">
-          {capabilities.map((cap) => (
+          {capabilities.map((cap, capIdx) => (
             <div
               key={cap.id}
-              className="group relative bg-white border border-black/15 p-5 sm:p-7 md:p-8 rounded-sm shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
+              data-reveal
+              data-reveal-delay={String(capIdx * 100)}
+              className="reveal-item group relative bg-white border border-black/15 p-5 sm:p-7 md:p-8 rounded-sm shadow-sm hover:shadow-xl flex flex-col justify-between"
             >
               {/* Corner Brackets */}
               <div className="absolute top-0 left-0 text-black">
@@ -180,10 +214,12 @@ export function CapabilitiesSection({ onSelectService }: CapabilitiesSectionProp
 
           {/* Proven Projects Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-            {PROVEN_PROJECTS.map((proj) => (
+            {PROVEN_PROJECTS.map((proj, projIdx) => (
               <div
                 key={proj.id}
-                className="relative bg-zinc-50 border border-black/10 p-5 sm:p-6 rounded-sm flex flex-col justify-between hover:border-black/30 transition-colors shadow-xs"
+                data-reveal
+                data-reveal-delay={String(projIdx * 80)}
+                className="reveal-item relative bg-zinc-50 border border-black/10 p-5 sm:p-6 rounded-sm flex flex-col justify-between hover:border-black/30 hover:shadow-md transition-all duration-300 shadow-xs"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">

@@ -16,25 +16,33 @@ export default function App() {
   const [selectedService, setSelectedService] = useState<string>('N8N Workflow Automations');
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
-  // Initialize Lenis for luxurious buttery smooth scrolling (desktop only)
+  // Initialize Lenis for buttery smooth scrolling on all devices
   useEffect(() => {
-    // On touch devices, Lenis competes with native momentum scroll and causes
-    // the scroll-scrub video section to double-ease and feel laggy.
-    // Native scroll on iOS/Android is already perfectly smooth.
     const isTouch = typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
-    if (isTouch) return; // Skip Lenis on mobile — use native scroll
 
-    const lenis = new Lenis({
-      duration: 1.2,
-      // Expo ease-out — fast initial response, graceful deceleration
-      easing: (t) => 1 - Math.pow(1 - t, 4),
-      orientation: 'vertical',
-      gestureOrientation: 'vertical',
-      smoothWheel: true,
-      // Slightly above 1 so wheel scroll feels instant, not sluggish
-      wheelMultiplier: 1.05,
-      infinite: false,
-    });
+    const lenis = new Lenis(isTouch
+      ? {
+          // Touch-friendly: shorter duration keeps it feeling native
+          duration: 0.9,
+          // Smooth cubic ease — natural deceleration on mobile
+          easing: (t) => 1 - Math.pow(1 - t, 3),
+          orientation: 'vertical',
+          gestureOrientation: 'vertical',
+          smoothWheel: false,  // wheels are rare on mobile
+          touchMultiplier: 1.8,
+          infinite: false,
+        }
+      : {
+          // Desktop: longer glide, expo ease-out for premium feel
+          duration: 1.15,
+          easing: (t) => 1 - Math.pow(1 - t, 4),
+          orientation: 'vertical',
+          gestureOrientation: 'vertical',
+          smoothWheel: true,
+          wheelMultiplier: 1.1,
+          infinite: false,
+        }
+    );
 
     // Make lenis available globally for programmatic scrolling
     (window as any).__lenis = lenis;

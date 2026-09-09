@@ -10,3 +10,4 @@ coverage/
 !public/*.mp4
 /gpttt_aligned_to_bg1.png
 /ChatGPT*.png
+.vercel

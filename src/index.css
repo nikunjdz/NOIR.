@@ -69,9 +69,11 @@ html, body {
   width: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* iOS momentum scrolling */
+  -webkit-overflow-scrolling: touch;
 }
 
-/* Lenis smooth scroll base styles */
+/* ── Lenis smooth scroll base styles ─────────────────── */
 html.lenis, html.lenis body {
   height: auto;
 }
@@ -92,17 +94,118 @@ html.lenis, html.lenis body {
   pointer-events: none;
 }
 
-/* Custom scrollbar */
+/* ── GPU compositing hints for animated layers ──────── */
+#scroll-video-engine canvas,
+#scroll-video-engine video {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* Hero section text — promote to own compositing layer */
+#hero-headline {
+  transform: translateZ(0);
+}
+
+/* Capability cards — smooth hover lift */
+#capabilities-section .group {
+  transform: translateZ(0);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.2s ease;
+}
+
+#capabilities-section .group:hover {
+  transform: translateY(-4px) translateZ(0);
+}
+
+/* ── Scroll-driven fade-in animation ─────────────────── */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px) translateZ(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) translateZ(0);
+  }
+}
+
+.scroll-reveal {
+  animation: fadeSlideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ── Smooth section transitions ─────────────────────── */
+section {
+  position: relative;
+}
+
+/* ── Beat overlay — GPU‑accelerated compositing ─────── */
+#scroll-video-engine [style*="transform"] {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+/* ── Red section text rendering ─────────────────────── */
+#red-manifesto-section {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ── Sticky video section: prevent subpixel jitter ───── */
+#scroll-video-engine .sticky {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* ── Custom scrollbar ────────────────────────────────── */
 ::-webkit-scrollbar {
-  width: 5px;
+  width: 4px;
 }
 ::-webkit-scrollbar-track {
-  background: #f4f4f5;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
   background: #d4d4d8;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #000000;
+}
+
+/* ── Scroll-reveal items ────────────────────────── */
+.reveal-item {
+  opacity: 0;
+  transform: translateY(24px) translateZ(0);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-item.scroll-reveal-visible {
+  opacity: 1;
+  transform: translateY(0) translateZ(0);
+}
+
+/* ── Shimmer for loading states ──────────────────────── */
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* ── Motion-reduce: honour prefers-reduced-motion ───── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .scroll-reveal {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .reveal-item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
