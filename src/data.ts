@@ -1,64 +1,118 @@
-// ── Image URLs ──────────────────────────────────────────────────────────────
-export const BG_IMAGE_1 =
-  'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260802_074534_f0d9d476-3f86-4c67-9b12-dfc63d99da41.png&w=1920&q=85';
+export const BG_IMAGE_1 = '/bg1.png';
+export const BG_IMAGE_2 = '/gpttt_aligned_to_bg1.png';
+export const VIDEO_SRC = '/glitch_video.mp4';
 
-export const BG_IMAGE_2 =
-  'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260802_075145_1b557479-775b-43af-8270-f45d79d97d5a.png&w=1920&q=85';
-
-// ── Shop items ───────────────────────────────────────────────────────────────
-export interface ShopItem {
+export interface ScrollBeat {
   id: string;
-  title: string;
-  price: number;
   tag: string;
+  headline: string;
+  subtext: string;
+  metric?: string;
 }
 
-export const SHOP_ITEMS: ShopItem[] = [
-  { id: 'cyber-tex',  title: 'CYBER-TEX OVERCOAT',           price: 850, tag: 'LIMITED EDITION' },
-  { id: 'geo-mesh',   title: 'GEO-MESH TECH HOODIE',         price: 320, tag: 'NEW DROP'        },
-  { id: 'orbital',    title: 'ORBITAL TAPERED TROUSERS',      price: 290, tag: 'IN STOCK'        },
-  { id: 'modular',    title: 'MODULAR ALL-WEATHER VEST',      price: 410, tag: 'PRE-ORDER'       },
+export const SCROLL_BEATS: ScrollBeat[] = [
+  {
+    id: 'beat-1',
+    tag: 'SYSTEM 01 / VOICE & N8N',
+    headline: 'INSTANT AI VOICE CALL QUALIFICATION',
+    subtext: 'Form submitted → AI voice agent calls within 15 seconds, qualifies requirements, and books directly into your calendar.',
+    metric: '< 15S RESPONSE TIME'
+  },
+  {
+    id: 'beat-2',
+    tag: 'SYSTEM 02 / WHATSAPP & GEMINI',
+    headline: 'AUTONOMOUS WHATSAPP AI BOTS',
+    subtext: 'Custom Gemini-powered conversational agents handling customer replies, appointment booking, follow-ups & rehab tracking.',
+    metric: 'SAVED 25+ HOURS / WEEK'
+  },
+  {
+    id: 'beat-3',
+    tag: 'SYSTEM 03 / AI AD CREATIVES',
+    headline: 'PROGRAMMATIC AD GENERATION',
+    subtext: 'High-converting generative video hooks, AI UGC avatars, and algorithmic A/B testing multiplying ROAS across Meta & Google.',
+    metric: '4.8X AVERAGE ROAS'
+  },
+  {
+    id: 'beat-4',
+    tag: 'SYSTEM 04 / 3D ARCHITECTURE',
+    headline: '3D WEBSITES & CONVERSION FUNNELS',
+    subtext: 'Sub-100ms loading digital platforms with interactive 3D shaders, custom AI model integration, and automated lead capture.',
+    metric: '99/100 SPEED SCORE'
+  }
 ];
 
-// ── Collections ──────────────────────────────────────────────────────────────
-export interface Collection {
+export interface ClientProject {
   id: string;
-  series: string;
+  code: string;
   title: string;
+  category: string;
+  badge: string;
   description: string;
+  impact: string;
+  tech: string[];
+  loomUrl?: string;
+  liveUrl?: string;
 }
 
-export const COLLECTIONS: Collection[] = [
+export const PROVEN_PROJECTS: ClientProject[] = [
   {
-    id: 'col-1',
-    series: 'SERIES 01',
-    title: 'SYNTHETIC HORIZONS',
-    description: 'Ultra-durable weather-sealed fabrics with minimalist silhouette architecture.',
+    id: 'voice-agent',
+    code: 'PROJ-01',
+    title: 'Instant AI Voice Calling & Lead Qualification Agent',
+    category: 'N8N & VOICE AI',
+    badge: 'LIVE DEMO AVAILABLE',
+    description:
+      'Eliminated delayed lead follow-ups. When a prospect fills out an intake form, our AI voice agent calls them immediately, asks qualifying questions, checks budget/timing, and writes verified data directly to the CRM.',
+    impact: '< 15s Lead Response & 3.2x Booking Rate',
+    tech: ['n8n Workflows', 'Voice AI Calling', 'CRM Webhooks', 'Cal.com API'],
+    loomUrl: 'https://www.loom.com/share/47b08a0a53694282ad654be27a5f19d2'
   },
   {
-    id: 'col-2',
-    series: 'SERIES 02',
-    title: 'KINETIC FORM',
-    description: 'Ergonomic streetwear designed for maximum mobility and temperature equilibrium.',
+    id: 'whatsapp-bot',
+    code: 'PROJ-02',
+    title: 'WhatsApp + Gemini AI Autonomous Support & Tracking',
+    category: 'CONVERSATIONAL AI',
+    badge: '25+ HRS/WK SAVED',
+    description:
+      'Engineered a 24/7 intelligent WhatsApp bot using Google Gemini and ManyChat/n8n. Handles inbound FAQ, automated client check-ins, appointment scheduling, and rehab/coaching tracking without human intervention.',
+    impact: 'Saved 25+ hours per week for business owners',
+    tech: ['WhatsApp Business API', 'Google Gemini AI', 'ManyChat', 'n8n'],
+    loomUrl: 'https://www.loom.com/share/c5fc5c486a134d72af663ef8fb952a80'
   },
   {
-    id: 'col-3',
-    series: 'SERIES 03',
-    title: 'MONOCHROME ZERO',
-    description: 'Pure black and white structural tailoring crafted from 100% recycled polymers.',
+    id: 'annoteiq',
+    code: 'PROJ-03',
+    title: 'AnnoteIQ – AI Annotation Quality Scoring Platform',
+    category: 'WEB APP & ML TOOL',
+    badge: 'LIVE PRODUCT',
+    description:
+      'Autonomous ML evaluation web application that ingests CSV annotation batches, auto-scores annotator accuracy, and flags bad labels in ~3 seconds with zero manual configuration.',
+    impact: '3-Second Instant Label Audits',
+    tech: ['Next.js / React', 'Vercel Edge', 'Data Analytics', 'AI QA Engine'],
+    liveUrl: 'https://annoteiq.vercel.app/landing.html',
+    loomUrl: 'https://www.loom.com/share/9b12534172784744b90b3f0d4c5cd817'
   },
-];
-
-// ── Journal entries ──────────────────────────────────────────────────────────
-export interface JournalEntry {
-  id: string;
-  date: string;
-  title: string;
-  readTime: string;
-}
-
-export const JOURNAL_ENTRIES: JournalEntry[] = [
-  { id: 'j-1', date: 'AUG 2026', title: 'THE ARCHITECTURE OF NEXT-GEN TEXTILES',    readTime: '4 MIN READ' },
-  { id: 'j-2', date: 'JUL 2026', title: 'CIRCULAR DESIGN IN HIGH-END APPAREL',       readTime: '6 MIN READ' },
-  { id: 'j-3', date: 'JUN 2026', title: 'MINIMALISM AS A FUNCTIONAL STATEMENT',      readTime: '3 MIN READ' },
+  {
+    id: 'news-digest',
+    code: 'PROJ-04',
+    title: 'Automated 25-Feed AI Intelligence Digest Engine',
+    category: 'PIPELINE ARCHITECTURE',
+    badge: 'ZERO RATE LIMITS',
+    description:
+      'Scrapes 25 distinct global AI RSS feeds daily, aggregates and deduplicates them using custom JavaScript algorithms, and synthesizes executive digests using Groq with zero rate-limit interruptions.',
+    impact: 'Automated Daily Industry Intelligence',
+    tech: ['n8n Engine', 'Groq Fast LLM', 'RSS Aggregators', 'JavaScript Payloads']
+  },
+  {
+    id: 'wiseman',
+    code: 'PROJ-05',
+    title: 'Wiseman – Custom Uncensored LLM Persona Experience',
+    category: 'LLM MODEL BUILDING',
+    badge: 'LIVE DEMO',
+    description:
+      'Custom fine-tuned conversational AI model engineered with distinct personality constraints, dynamic response branching, and interactive web interface.',
+    impact: 'Interactive Viral Web App',
+    tech: ['Vercel Edge', 'Custom LLM Prompting', 'TypeScript', 'Tailwind CSS'],
+    liveUrl: 'https://wiseman-bot.vercel.app/'
+  }
 ];

@@ -1,138 +1,141 @@
 import { useState, useCallback, useEffect } from 'react';
 import Lenis from 'lenis';
-import { DrawerType, ToastMessage, CartItem } from './types';
-import { ShopItem, BG_IMAGE_1 } from './data';
-
+import { ToastMessage } from './types';
 import { ImageRevealBackground } from './components/ImageRevealBackground';
-import { Header }  from './components/Header';
-import { Hero }    from './components/Hero';
-import { Drawer }  from './components/Drawer';
+import { Header } from './components/Header';
+import { Hero } from './components/Hero';
+import { ScrollVideoSection } from './components/ScrollVideoSection';
+import { CapabilitiesSection } from './components/CapabilitiesSection';
+import { RedEnding } from './components/RedEnding';
+import { Footer } from './components/Footer';
+import { ContactModal } from './components/ContactModal';
 import { ToastContainer } from './components/Toast';
 
 export default function App() {
-  const [drawerOpen,  setDrawerOpen]  = useState<DrawerType | null>(null);
-  const [cartItems,   setCartItems]   = useState<CartItem[]>([]);
-  const [toasts,      setToasts]      = useState<ToastMessage[]>([]);
+  const [isContactOpen, setIsContactOpen] = useState(false);
+  const [selectedService, setSelectedService] = useState<string>('N8N Workflow Automations');
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
-  // ── Lenis smooth scroll ────────────────────────────────────────────────
+  // Initialize Lenis for buttery smooth scrolling on all devices
   useEffect(() => {
-    const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    const isTouch = typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
 
-    const lenis = new Lenis(
-      isTouch
-        ? { duration: 0.9, easing: (t) => 1 - Math.pow(1 - t, 3), touchMultiplier: 1.8 }
-        : { duration: 1.15, easing: (t) => 1 - Math.pow(1 - t, 4), smoothWheel: true, wheelMultiplier: 1.1 }
+    const lenis = new Lenis(isTouch
+      ? {
+          // Touch-friendly: shorter duration keeps it feeling native
+          duration: 0.9,
+          // Smooth cubic ease — natural deceleration on mobile
+          easing: (t) => 1 - Math.pow(1 - t, 3),
+          orientation: 'vertical',
+          gestureOrientation: 'vertical',
+          smoothWheel: false,  // wheels are rare on mobile
+          touchMultiplier: 1.8,
+          infinite: false,
+        }
+      : {
+          // Desktop: longer glide, expo ease-out for premium feel
+          duration: 1.15,
+          easing: (t) => 1 - Math.pow(1 - t, 4),
+          orientation: 'vertical',
+          gestureOrientation: 'vertical',
+          smoothWheel: true,
+          wheelMultiplier: 1.1,
+          infinite: false,
+        }
     );
 
+    // Make lenis available globally for programmatic scrolling
     (window as any).__lenis = lenis;
+
     let rafId: number;
-    const raf = (t: number) => { lenis.raf(t); rafId = requestAnimationFrame(raf); };
+    function raf(time: number) {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    }
+
     rafId = requestAnimationFrame(raf);
 
-    return () => { cancelAnimationFrame(rafId); lenis.destroy(); delete (window as any).__lenis; };
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+      delete (window as any).__lenis;
+    };
   }, []);
 
-  // ── Toast ──────────────────────────────────────────────────────────────
   const showToast = useCallback((text: string) => {
-    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const id = Date.now().toString() + Math.random().toString(36).substring(2, 5);
     setToasts((prev) => [...prev, { id, text }]);
-    setTimeout(() => setToasts((prev) => prev.filter((t) => t.id !== id)), 3000);
+
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 3500);
   }, []);
 
-  // ── Drawer ─────────────────────────────────────────────────────────────
-  const openDrawer  = useCallback((type: DrawerType) => setDrawerOpen(type), []);
-  const closeDrawer = useCallback(() => setDrawerOpen(null), []);
-
-  // ── Cart ───────────────────────────────────────────────────────────────
-  const addToCart = useCallback((item: ShopItem) => {
-    setCartItems((prev) => {
-      if (prev.find((c) => c.id === item.id)) return prev;
-      return [...prev, { id: item.id, title: item.title, price: item.price, tag: item.tag }];
-    });
-    showToast(`Added "${item.title}" to your shopping bag.`);
-  }, [showToast]);
-
-  const removeFromCart = useCallback((id: string) => {
-    setCartItems((prev) => prev.filter((c) => c.id !== id));
+  const handleOpenContact = useCallback((serviceName?: string) => {
+    if (serviceName) {
+      setSelectedService(serviceName);
+    }
+    setIsContactOpen(true);
   }, []);
 
-  const checkout = useCallback(() => {
-    showToast('Order submitted successfully!');
-    setCartItems([]);
-    closeDrawer();
-  }, [showToast, closeDrawer]);
+  const handleContactSubmit = useCallback(
+    (data: { name: string; email: string; service: string; budget: string; note: string }) => {
+      showToast(`Telemetry transmitted: We will review ${data.name}'s system request within 24h.`);
+    },
+    [showToast]
+  );
 
-  // ── Close drawer on Escape ─────────────────────────────────────────────
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') closeDrawer(); };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [closeDrawer]);
+  const handleScrollToSystems = useCallback(() => {
+    const el = document.getElementById('scroll-video-engine');
+    if ((window as any).__lenis && el) {
+      (window as any).__lenis.scrollTo(el, { offset: 0, duration: 1.2 });
+    } else if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, []);
 
   return (
     <div
-      id="lgpsm-root"
-      className="relative min-h-screen flex flex-col selection:bg-black selection:text-white overflow-x-clip"
+      id="noir-root"
+      className="min-h-screen bg-white text-black font-jakarta flex flex-col relative overflow-x-clip selection:bg-red-600 selection:text-white"
     >
-      {/* ── Fixed full-viewport dual-image reveal background (desktop only) */}
-      <ImageRevealBackground />
+      {/* 1. White Starting Theme Hero Section with Interactive Mouse Spotlight Background */}
+      <div className="relative w-full min-h-[100dvh] flex flex-col justify-between bg-white">
+        <ImageRevealBackground />
 
-      {/* ── Page content: sits above the fixed bg at z-10 ─────────────── */}
-      <div className="relative z-10 flex flex-col min-h-screen">
+        {/* Page Header */}
+        <Header onContactClick={() => handleOpenContact()} />
 
-        {/* ── Header ──────────────────────────────────────────────────── */}
-        <Header
-          onOpenDrawer={openDrawer}
-          cartCount={cartItems.length}
-        />
-
-        {/* ── Hero — full remaining viewport height ──────────────────── */}
-        <main className="flex-1 flex flex-col">
-          <Hero onShopClick={() => openDrawer('shop')} />
+        {/* Main Hero View */}
+        <main className="flex-1 flex flex-col justify-between relative z-10">
+          <Hero
+            onContactClick={() => handleOpenContact()}
+            onExploreClick={handleScrollToSystems}
+          />
         </main>
-
-        {/* ── Mobile static image — hidden on lg+ ───────────────────── */}
-        <div
-          className="lg:hidden bg-white"
-          style={{ paddingInline: 'var(--pad-x)', paddingBottom: 'var(--pad-y)' }}
-        >
-          <div className="w-full aspect-[4/5] sm:aspect-[16/9] overflow-hidden border border-gray-200">
-            <img
-              src={BG_IMAGE_1}
-              alt="LGPSM — Future Forward Fashion"
-              className="w-full h-full object-cover"
-              loading="lazy"
-            />
-          </div>
-        </div>
-
-        {/* ── Page footer ───────────────────────────────────────────── */}
-        <footer
-          className="bg-white border-t border-gray-100 py-5"
-          style={{ paddingInline: 'var(--pad-x)' }}
-        >
-          <p
-            className="font-jakarta text-center text-gray-400 uppercase tracking-widest"
-            style={{ fontSize: 'var(--micro)' }}
-          >
-            LGPSM © 2026 — FUTURE FORWARD FASHION
-          </p>
-        </footer>
       </div>
 
-      {/* ── Right-side drawers ─────────────────────────────────────────── */}
-      {drawerOpen && (
-        <Drawer
-          type={drawerOpen}
-          cartItems={cartItems}
-          onClose={closeDrawer}
-          onAddToCart={addToCart}
-          onRemoveFromCart={removeFromCart}
-          onCheckout={checkout}
-        />
-      )}
+      {/* 2. Full 3D Scroll Glitch Video Scrubbing Section */}
+      <ScrollVideoSection />
 
-      {/* ── Toast notifications ────────────────────────────────────────── */}
+      {/* 3. Capabilities & Core Architecture Overview */}
+      <CapabilitiesSection onSelectService={handleOpenContact} />
+
+      {/* 4. Solid #FF0000 Red Ending Section & Video Blend with Motion Animations */}
+      <RedEnding />
+
+      {/* 5. Apple-grade Minimalist Footer */}
+      <Footer />
+
+      {/* 6. Contact / Initialize Modal */}
+      <ContactModal
+        isOpen={isContactOpen}
+        onClose={() => setIsContactOpen(false)}
+        onSubmit={handleContactSubmit}
+        preselectedService={selectedService}
+      />
+
+      {/* 7. System Toast Notifications */}
       <ToastContainer toasts={toasts} />
     </div>
   );

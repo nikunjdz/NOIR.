@@ -1,13 +1,13 @@
-export type DrawerType = 'shop' | 'collections' | 'journal' | 'cart';
+export type DrawerType = 'audit' | 'contact' | null;
 
 export interface ToastMessage {
   id: string;
   text: string;
 }
 
-export interface CartItem {
-  id: string;
-  title: string;
-  price: number;
-  tag: string;
+export interface ContactFormData {
+  name: string;
+  email: string;
+  company?: string;
+  message?: string;
 }

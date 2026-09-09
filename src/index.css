@@ -1,94 +1,211 @@
-@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Michroma&family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Italiana&family=Manrope:wght@300;400;600;700&family=Marck+Script&family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-orbitron: 'Orbitron', sans-serif;
-  --font-jakarta:  'Plus Jakarta Sans', sans-serif;
+  --font-manrope: "Manrope", sans-serif;
+  --font-italiana: "Italiana", serif;
+  --font-marck: "Marck Script", cursive;
 }
 
-/* ── Fluid size system ──────────────────────────────────────────────────── */
 :root {
-  --pad-x:      clamp(1.25rem, 4.5vw, 5rem);
-  --pad-y:      clamp(1rem, 3vh, 4rem);
-  --header-pt:  clamp(1.25rem, 2.5vh, 2.5rem);
-  --gap-nav:    clamp(1rem, 2.2vw, 2.25rem);
-  --logo:       clamp(1.35rem, 1.2vw + 0.9rem, 2.1rem);
-  --logo-deg:   clamp(0.65rem, 0.4vw + 0.45rem, 0.9rem);
-  --nav:        clamp(0.65rem, 0.35vw + 0.5rem, 0.875rem);
-  --headline:   clamp(2.15rem, 4.5vw + 0.75rem, 5.25rem);
-  --body:       clamp(0.7rem, 0.35vw + 0.55rem, 0.9rem);
-  --micro:      clamp(0.55rem, 0.25vw + 0.45rem, 0.7rem);
-  --btn-px:     clamp(1.15rem, 1.4vw, 1.75rem);
-  --btn-py:     clamp(0.6rem, 0.9vh, 0.85rem);
-  --btn-gap:    clamp(0.75rem, 1vw, 1.1rem);
-  --feature-pad: clamp(1rem, 1.5vw, 1.75rem);
-  --feature-min: clamp(13rem, 18vw, 20rem);
-  --globe:      clamp(2.25rem, 2.5vw + 1rem, 3.25rem);
-  --checker-w:  clamp(2.75rem, 4.5vw, 6.5rem);
-  --checker-h:  clamp(1.35rem, 2.2vw, 3rem);
-  --corner:     clamp(0.65rem, 0.4vw + 0.4rem, 0.95rem);
-  --icon:       clamp(1rem, 0.6vw + 0.7rem, 1.35rem);
+  --header-height: clamp(3.5rem, 5vh, 4.25rem);
+  --pad-x: clamp(1rem, 4vw, 4.5rem);
+  --pad-y: clamp(1rem, 2.5vh, 3.5rem);
+  --header-pt: clamp(0.75rem, 1.8vh, 1.25rem);
+  --gap-nav: clamp(1rem, 2.2vw, 2.25rem);
+  --logo: clamp(1.2rem, 1.4vw + 0.8rem, 1.85rem);
+  --logo-deg: clamp(0.65rem, 0.4vw + 0.45rem, 0.85rem);
+  --nav: clamp(0.7rem, 0.35vw + 0.55rem, 0.875rem);
+  --headline: clamp(1.65rem, 7.5vw, 4.8rem);
+  --body: clamp(0.75rem, 0.35vw + 0.55rem, 0.875rem);
+  --micro: clamp(0.6rem, 0.25vw + 0.5rem, 0.72rem);
+  --btn-px: clamp(0.9rem, 1.3vw, 1.6rem);
+  --btn-py: clamp(0.55rem, 0.85vh, 0.8rem);
+  --btn-gap: clamp(0.45rem, 0.9vw, 0.85rem);
+  --feature-pad: clamp(0.85rem, 1.4vw, 1.4rem);
+  --feature-min: clamp(10rem, 15vw, 17rem);
+  --globe: clamp(1.6rem, 2.2vw + 0.5rem, 2.75rem);
+  --checker-w: clamp(1.5rem, 3.5vw, 3.8rem);
+  --checker-h: clamp(0.75rem, 1.75vw, 1.9rem);
+  --corner: clamp(0.55rem, 0.35vw + 0.35rem, 0.85rem);
+  --icon: clamp(0.85rem, 0.55vw + 0.6rem, 1.15rem);
   --drawer-pad: clamp(1.25rem, 2.5vw, 2.25rem);
-  --drawer-max: clamp(18rem, 28vw, 28rem);
+  --drawer-max: clamp(20rem, 32vw, 32rem);
   --section-gap: clamp(0.75rem, 1.5vh, 1.5rem);
-  --main-py:    clamp(1.25rem, 4vh, 4rem);
+  --main-py: clamp(1.25rem, 3vh, 3.25rem);
 }
 
-/* ── Font utilities ─────────────────────────────────────────────────────── */
-.font-orbitron { font-family: 'Orbitron', sans-serif; }
-.font-jakarta  { font-family: 'Plus Jakarta Sans', sans-serif; }
+.font-orbitron {
+  font-family: 'Orbitron', -apple-system, BlinkMacSystemFont, sans-serif;
+}
 
-/* ── Base ───────────────────────────────────────────────────────────────── */
+.font-jakarta {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-manrope {
+  font-family: 'Manrope', sans-serif;
+}
+
+.font-italiana {
+  font-family: 'Italiana', serif;
+}
+
+.font-marck {
+  font-family: 'Marck Script', cursive;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
 html, body {
   background-color: #ffffff;
   color: #000000;
   margin: 0;
   padding: 0;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   overflow-x: clip;
   width: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* iOS momentum scrolling */
   -webkit-overflow-scrolling: touch;
 }
 
-/* ── Lenis smooth-scroll ────────────────────────────────────────────────── */
-html.lenis, html.lenis body { height: auto; }
-.lenis.lenis-smooth { scroll-behavior: auto !important; }
-.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
-.lenis.lenis-stopped { overflow: hidden; }
-.lenis.lenis-smooth iframe { pointer-events: none; }
-
-/* ── GPU-compositing hints ──────────────────────────────────────────────── */
-#lgpsm-hero { transform: translateZ(0); }
-#lgpsm-header { transform: translateZ(0); }
-
-/* ── Drawer slide-in ────────────────────────────────────────────────────── */
-@keyframes slideInRight {
-  from { transform: translateX(100%); }
-  to   { transform: translateX(0);    }
-}
-.drawer-enter {
-  animation: slideInRight 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+/* ── Lenis smooth scroll base styles ─────────────────── */
+html.lenis, html.lenis body {
+  height: auto;
 }
 
-/* ── Backdrop fade ──────────────────────────────────────────────────────── */
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
 }
-.backdrop-enter { animation: fadeIn 0.25s ease both; }
 
-/* ── Scrollbar ──────────────────────────────────────────────────────────── */
-::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: #000; }
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
 
-/* ── Reduced motion ─────────────────────────────────────────────────────── */
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* ── GPU compositing hints for animated layers ──────── */
+#scroll-video-engine canvas,
+#scroll-video-engine video {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* Hero section text — promote to own compositing layer */
+#hero-headline {
+  transform: translateZ(0);
+}
+
+/* Capability cards — smooth hover lift */
+#capabilities-section .group {
+  transform: translateZ(0);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.2s ease;
+}
+
+#capabilities-section .group:hover {
+  transform: translateY(-4px) translateZ(0);
+}
+
+/* ── Scroll-driven fade-in animation ─────────────────── */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px) translateZ(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) translateZ(0);
+  }
+}
+
+.scroll-reveal {
+  animation: fadeSlideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ── Smooth section transitions ─────────────────────── */
+section {
+  position: relative;
+}
+
+/* ── Beat overlay — GPU‑accelerated compositing ─────── */
+#scroll-video-engine [style*="transform"] {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+/* ── Red section text rendering ─────────────────────── */
+#red-manifesto-section {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ── Sticky video section: prevent subpixel jitter ───── */
+#scroll-video-engine .sticky {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* ── Custom scrollbar ────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d4d4d8;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #000000;
+}
+
+/* ── Scroll-reveal items ────────────────────────── */
+.reveal-item {
+  opacity: 0;
+  transform: translateY(24px) translateZ(0);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-item.scroll-reveal-visible {
+  opacity: 1;
+  transform: translateY(0) translateZ(0);
+}
+
+/* ── Shimmer for loading states ──────────────────────── */
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* ── Motion-reduce: honour prefers-reduced-motion ───── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .scroll-reveal {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .reveal-item {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
