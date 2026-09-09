@@ -4,7 +4,7 @@ import { ToastMessage } from './types';
 import { ImageRevealBackground } from './components/ImageRevealBackground';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
-import { ScrollVideoSection } from './components/ScrollVideoSection';
+
 import { CapabilitiesSection } from './components/CapabilitiesSection';
 import { RedEnding } from './components/RedEnding';
 import { Footer } from './components/Footer';
@@ -115,8 +115,6 @@ export default function App() {
         </main>
       </div>
 
-      {/* 2. Full 3D Scroll Glitch Video Scrubbing Section */}
-      <ScrollVideoSection />
 
       {/* 3. Capabilities & Core Architecture Overview */}
       <CapabilitiesSection onSelectService={handleOpenContact} />
