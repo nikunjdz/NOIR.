@@ -9,7 +9,7 @@ import {
 } from './Svgs';
 
 interface CapabilitiesSectionProps {
-  onSelectService: (serviceName: string) => void;
+  onSelectService: () => void;
 }
 
 export function CapabilitiesSection({ onSelectService }: CapabilitiesSectionProps) {
@@ -185,7 +185,7 @@ export function CapabilitiesSection({ onSelectService }: CapabilitiesSectionProp
 
                 <button
                   type="button"
-                  onClick={() => onSelectService(cap.title)}
+                  onClick={() => onSelectService()}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-black hover:bg-zinc-800 text-white font-jakarta font-semibold text-[0.7rem] uppercase tracking-wider transition-colors cursor-pointer active:scale-95"
                 >
                   <span>DEPLOY</span>
