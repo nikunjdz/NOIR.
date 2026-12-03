@@ -2,17 +2,20 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 /* ── Accurate Monochrome Brand SVG Marks ─────────────────────────────────── */
 
-function N8nMark({ className = 'w-6 h-5' }: { className?: string }) {
+function N8nMark({ className = 'w-7 h-5' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 22" fill="none" className={className} aria-hidden="true">
-      <circle cx="4" cy="11" r="2.6" stroke="currentColor" strokeWidth="2" />
-      <circle cx="12.5" cy="11" r="2.6" stroke="currentColor" strokeWidth="2" />
-      <circle cx="20.5" cy="5.5" r="2.6" stroke="currentColor" strokeWidth="2" />
-      <circle cx="27.5" cy="16.5" r="2.6" stroke="currentColor" strokeWidth="2" />
+    <svg viewBox="0 0 34 22" fill="none" className={className} aria-hidden="true">
+      {/* Node 1 & Node 2 along horizontal centerline */}
+      <circle cx="4.5" cy="11" r="2.6" stroke="currentColor" strokeWidth="2.2" />
+      <circle cx="12.8" cy="11" r="2.6" stroke="currentColor" strokeWidth="2.2" />
+      {/* Upper & Lower branch nodes */}
+      <circle cx="28" cy="5.2" r="2.6" stroke="currentColor" strokeWidth="2.2" />
+      <circle cx="25.4" cy="16.8" r="2.6" stroke="currentColor" strokeWidth="2.2" />
+      {/* Straight stem + rounded 90-degree elbows matching official n8n mark */}
       <path
-        d="M6.6 11h3.3M14.7 9.6l3.6-2.7M14.7 12.4l3.3 2.5c.8.6 1.7 1 2.8 1h4.1"
+        d="M7.1 11H10.2M15.4 11H17.2C18.6 11 19.5 10.1 19.5 8.7V7.5C19.5 6.1 20.4 5.2 21.8 5.2H25.4M15.4 11H17.2C18.6 11 19.5 11.9 19.5 13.3V14.5C19.5 15.9 20.4 16.8 21.8 16.8H22.8"
         stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth="2.2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -58,14 +61,14 @@ function ManyChatMark({ className = 'w-5 h-5' }: { className?: string }) {
   );
 }
 
-/** Real Grok slashed-ring logo mark */
+/** Exact Grok concentric crescent + bottom-left spike + top-right spike with inner slash */
 function GrokMark({ className = 'w-5 h-5' }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      {/* Upper-left arc + bottom-left comet tail */}
-      <path d="M15.4 5.9A6.9 6.9 0 0 0 5.3 13.7c.2.8.1 1.7-.4 2.5L1.8 21.5l5.1-4.8c-.4-.9-.6-1.9-.6-2.9a5.2 5.2 0 0 1 8.3-4.2l.8-3.7Z" />
-      {/* Lower-right arc + diagonal slash needle */}
-      <path d="M22.2 2.5L8.6 15.6l1.1.8L17.9 8.6a5.2 5.2 0 0 1-7.8 6.8l-1.9 1.9a7.2 7.2 0 0 0 11.4-8.4c-.2-.8.1-1.7.6-2.4l2-4Z" />
+      {/* Upper-left crescent (concentric r=7.6 / r=5.2 around (12,12)) + bottom-left outer spike */}
+      <path d="M16.88 6.18A7.6 7.6 0 0 0 4.66 13.97c.35 1.15.18 2.35-.45 3.45L1.4 22.6l6.62-7.26A5.2 5.2 0 0 1 15.34 8.02l1.54-1.84Z" />
+      {/* Lower-right crescent (concentric r=7.6 / r=5.2 around (12,12)) + top-right spike + inner needle */}
+      <path d="M22.6 1.4L8.2 15.4l8.21-6.16a5.2 5.2 0 0 1-7.39 7.02l-1.38 1.96A7.6 7.6 0 0 0 19.6 12c0-1.44-.41-2.83-1.16-4.03.52-1.85 1.95-4.05 4.16-6.57Z" />
     </svg>
   );
 }
@@ -255,7 +258,15 @@ export function IntroAndLogos() {
             {techLogos.map(({ id, name, Icon, href, serif, wordmarkOnly }) => {
               const inner = (
                 <span className="inline-flex items-center justify-center gap-2.5 text-[#525661] group-hover:text-[#14161c] transition-all duration-200 group-hover:-translate-y-0.5 select-none">
-                  {Icon && <Icon className="w-[21px] h-[21px] shrink-0" />}
+                  {Icon && (
+                    <Icon
+                      className={
+                        id === 'n8n'
+                          ? 'h-[19px] w-auto shrink-0'
+                          : 'w-[21px] h-[21px] shrink-0'
+                      }
+                    />
+                  )}
                   <span
                     className={`${
                       wordmarkOnly

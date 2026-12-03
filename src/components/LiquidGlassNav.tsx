@@ -121,7 +121,7 @@ export function LiquidGlassNav({ onContactClick, onNavigate }: LiquidGlassNavPro
     { label: 'Overview', id: 'intro-section', hasDrop: false },
     { label: 'Systems', id: 'features-section', hasDrop: true },
     { label: 'Capabilities', id: 'capabilities-section', hasDrop: false },
-    { label: 'Deployments', id: 'proven-section', isPill: true },
+    { label: 'Deployments', id: 'proven-section', hasDrop: false },
     { label: 'Manifesto', id: 'red-manifesto-section', hasDrop: false },
   ];
 
@@ -192,19 +192,6 @@ export function LiquidGlassNav({ onContactClick, onNavigate }: LiquidGlassNavPro
                       dropdownOpen ? 'rotate-180' : ''
                     }`}
                   />
-                </button>
-              );
-            }
-
-            if (item.isPill) {
-              return (
-                <button
-                  key={item.label}
-                  type="button"
-                  onClick={() => handleNav(item.id)}
-                  className="px-3.5 py-1.5 rounded-[10px] font-sans-tight font-medium text-[13.5px] text-white/90 hover:text-white border border-white/20 hover:border-white/40 bg-white/[0.04] hover:bg-white/[0.1] transition-all cursor-pointer"
-                >
-                  {item.label}
                 </button>
               );
             }
