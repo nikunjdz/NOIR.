@@ -106,13 +106,13 @@ export const PROVEN_PROJECTS: ClientProject[] = [
   {
     id: 'wiseman',
     code: 'PROJ-05',
-    title: 'Wiseman – Custom Uncensored LLM Persona Experience',
-    category: 'LLM MODEL BUILDING',
+    title: 'Wiseman – Razor-Sharp AI Stoic & Execution Mentor',
+    category: 'AI PERSONA & MENTORSHIP',
     badge: 'LIVE DEMO',
     description:
-      'Custom fine-tuned conversational AI model engineered with distinct personality constraints, dynamic response branching, and interactive web interface.',
-    impact: 'Interactive Viral Web App',
-    tech: ['Vercel Edge', 'Custom LLM Prompting', 'TypeScript', 'Tailwind CSS'],
+      'Intellectually sharp AI mentor engineered with diagnostic quote routing across Marcus Aurelius, Alex Hormozi, and Chris Williamson. Cuts through excuses with a structured three-part response—The Slap, The Anchor, and The Fix—grounded in verified principles and strict guardrails.',
+    impact: 'Zero-Fluff Diagnostic AI Mentor',
+    tech: ['Diagnostic Quote Routing', 'Stoic & Biz Frameworks', 'Vercel Edge', 'TypeScript'],
     liveUrl: 'https://wiseman-bot.vercel.app/'
   }
 ];
