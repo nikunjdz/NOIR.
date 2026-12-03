@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 
 interface HeaderProps {
@@ -7,6 +7,17 @@ interface HeaderProps {
 
 export function Header({ onContactClick }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolledPastHero, setScrolledPastHero] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const threshold = Math.max(240, window.innerHeight * 0.65);
+      setScrolledPastHero(window.scrollY > threshold);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const scrollTo = (id: string) => {
     setMobileMenuOpen(false);
@@ -29,11 +40,16 @@ export function Header({ onContactClick }: HeaderProps) {
   return (
     <header
       id="main-header"
-      className="fixed top-0 left-0 right-0 z-50 w-full flex items-center justify-between pointer-events-auto bg-white/95 backdrop-blur-2xl border-b border-black/10 shadow-xs"
+      className={`fixed top-0 left-0 right-0 z-50 w-full flex items-center justify-between bg-[#050507]/82 backdrop-blur-2xl border-b border-white/10 shadow-lg transition-all duration-300 ${
+        scrolledPastHero
+          ? 'opacity-100 translate-y-0 pointer-events-auto'
+          : 'opacity-0 -translate-y-4 pointer-events-none'
+      }`}
       style={{
         paddingInline: 'var(--pad-x)',
         height: 'var(--header-height, 4.25rem)',
       }}
+      aria-hidden={!scrolledPastHero}
     >
       {/* Brand Logo */}
       <div className="flex items-center gap-3 sm:gap-4">
@@ -41,20 +57,25 @@ export function Header({ onContactClick }: HeaderProps) {
           id="header-logo-btn"
           type="button"
           onClick={scrollToTop}
-          className="font-orbitron font-black text-black tracking-[0.18em] sm:tracking-[0.2em] flex items-center hover:opacity-75 transition-opacity cursor-pointer text-left bg-transparent border-0 p-0 select-none"
+          className="font-inter font-semibold text-[#f4f4f6] tracking-tight flex items-center gap-2.5 hover:opacity-80 transition-opacity cursor-pointer text-left bg-transparent border-0 p-0 select-none"
           style={{ fontSize: 'var(--logo)' }}
           aria-label="NOIR AI Automation Agency"
         >
-          <span>NOIR</span>
-          <span
-            className="-mt-1 ml-0.5 font-mono text-black font-bold"
-            style={{ fontSize: 'var(--logo-deg)' }}
-          >
-            ˚
+          <span className="inline-flex items-center justify-center w-5 h-5 rounded-[4px] bg-gradient-to-br from-white/90 to-white/35 border border-white/25 relative overflow-hidden">
+            <span className="w-[140%] h-[1.5px] bg-[#050507]/75 -rotate-45" />
+          </span>
+          <span>
+            NOIR
+            <span
+              className="ml-0.5 font-mono text-white/75 font-bold"
+              style={{ fontSize: 'var(--logo-deg)' }}
+            >
+              ˚
+            </span>
           </span>
         </button>
 
-        <span className="hidden sm:inline-block font-mono text-[0.65rem] uppercase tracking-widest text-zinc-400 border-l border-zinc-200 pl-3">
+        <span className="hidden sm:inline-block font-mono text-[0.65rem] uppercase tracking-widest text-white/38 border-l border-white/12 pl-3">
           AI AUTOMATIONS &bull; SCALE
         </span>
       </div>
@@ -66,14 +87,13 @@ export function Header({ onContactClick }: HeaderProps) {
         style={{
           fontSize: 'var(--nav)',
           gap: 'var(--gap-nav)',
-          letterSpacing: '0.2em',
         }}
         aria-label="Main Navigation"
       >
         <button
           type="button"
-          onClick={() => scrollTo('scroll-video-engine')}
-          className="cursor-pointer transition-opacity hover:opacity-50 text-black uppercase tracking-[0.2em] bg-transparent border-0 p-0 font-jakarta text-xs font-semibold"
+          onClick={() => scrollTo('capabilities-section')}
+          className="cursor-pointer transition-colors text-white/60 hover:text-white uppercase tracking-[0.18em] bg-transparent border-0 p-0 font-inter text-xs font-medium"
         >
           SYSTEMS
         </button>
@@ -81,7 +101,7 @@ export function Header({ onContactClick }: HeaderProps) {
         <button
           type="button"
           onClick={() => scrollTo('capabilities-section')}
-          className="cursor-pointer transition-opacity hover:opacity-50 text-black uppercase tracking-[0.2em] bg-transparent border-0 p-0 font-jakarta text-xs font-semibold"
+          className="cursor-pointer transition-colors text-white/60 hover:text-white uppercase tracking-[0.18em] bg-transparent border-0 p-0 font-inter text-xs font-medium"
         >
           CAPABILITIES
         </button>
@@ -89,7 +109,7 @@ export function Header({ onContactClick }: HeaderProps) {
         <button
           type="button"
           onClick={() => scrollTo('red-manifesto-section')}
-          className="cursor-pointer transition-opacity hover:opacity-50 text-black uppercase tracking-[0.2em] bg-transparent border-0 p-0 font-jakarta text-xs font-semibold"
+          className="cursor-pointer transition-colors text-white/60 hover:text-white uppercase tracking-[0.18em] bg-transparent border-0 p-0 font-inter text-xs font-medium"
         >
           MANIFESTO
         </button>
@@ -100,7 +120,7 @@ export function Header({ onContactClick }: HeaderProps) {
         <button
           type="button"
           onClick={onContactClick}
-          className="group font-jakarta font-semibold uppercase tracking-[0.16em] sm:tracking-[0.18em] text-white bg-black hover:bg-zinc-800 rounded-md inline-flex items-center cursor-pointer transition-all duration-300 px-3 py-1.5 sm:px-4 sm:py-2 text-[0.7rem] sm:text-xs shadow-xs"
+          className="group font-inter font-medium tracking-[0.06em] text-[#050507] bg-[#f4f4f6] hover:bg-[#36d67e] rounded-[6px] inline-flex items-center cursor-pointer transition-colors duration-200 px-3.5 py-1.5 sm:px-4 sm:py-2 text-[0.72rem] sm:text-xs shadow-sm"
         >
           <span>INITIALIZE</span>
           <ArrowUpRight
@@ -113,7 +133,7 @@ export function Header({ onContactClick }: HeaderProps) {
         <button
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-1.5 sm:p-2 rounded md:hidden hover:bg-black/5 text-black transition-colors cursor-pointer"
+          className="p-1.5 sm:p-2 rounded md:hidden hover:bg-white/10 text-white transition-colors cursor-pointer"
           aria-label="Toggle Navigation Menu"
         >
           {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -124,28 +144,28 @@ export function Header({ onContactClick }: HeaderProps) {
       {mobileMenuOpen && (
         <>
           <div
-            className="fixed inset-0 top-[var(--header-height,3.5rem)] bg-black/40 backdrop-blur-xs md:hidden z-40 animate-in fade-in duration-200"
+            className="fixed inset-0 top-[var(--header-height,3.5rem)] bg-black/70 backdrop-blur-sm md:hidden z-40"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="absolute top-full left-0 right-0 bg-white/98 backdrop-blur-2xl border-b border-black/10 p-5 sm:p-6 flex flex-col gap-3 md:hidden shadow-2xl z-50 animate-in slide-in-from-top-2 duration-200">
+          <div className="absolute top-full left-0 right-0 bg-[#121216]/95 backdrop-blur-2xl border-b border-white/10 p-5 sm:p-6 flex flex-col gap-3 md:hidden shadow-2xl z-50">
             <button
               type="button"
-              onClick={() => scrollTo('scroll-video-engine')}
-              className="text-left font-orbitron font-bold text-xs sm:text-sm text-black uppercase tracking-wider py-2.5 border-b border-black/5 hover:opacity-70 transition-opacity"
+              onClick={() => scrollTo('capabilities-section')}
+              className="text-left font-inter font-medium text-xs sm:text-sm text-white/85 uppercase tracking-wider py-2.5 border-b border-white/10 hover:text-[#b9abff] transition-colors bg-transparent"
             >
               01 // SYSTEMS
             </button>
             <button
               type="button"
               onClick={() => scrollTo('capabilities-section')}
-              className="text-left font-orbitron font-bold text-xs sm:text-sm text-black uppercase tracking-wider py-2.5 border-b border-black/5 hover:opacity-70 transition-opacity"
+              className="text-left font-inter font-medium text-xs sm:text-sm text-white/85 uppercase tracking-wider py-2.5 border-b border-white/10 hover:text-[#b9abff] transition-colors bg-transparent"
             >
               02 // CAPABILITIES
             </button>
             <button
               type="button"
               onClick={() => scrollTo('red-manifesto-section')}
-              className="text-left font-orbitron font-bold text-xs sm:text-sm text-black uppercase tracking-wider py-2.5 border-b border-black/5 hover:opacity-70 transition-opacity"
+              className="text-left font-inter font-medium text-xs sm:text-sm text-white/85 uppercase tracking-wider py-2.5 border-b border-white/10 hover:text-[#b9abff] transition-colors bg-transparent"
             >
               03 // MANIFESTO
             </button>
@@ -155,7 +175,7 @@ export function Header({ onContactClick }: HeaderProps) {
                 setMobileMenuOpen(false);
                 onContactClick();
               }}
-              className="w-full mt-2 py-3 bg-black text-white font-jakarta font-bold text-xs uppercase tracking-widest rounded-sm text-center active:scale-[0.98] transition-transform"
+              className="w-full mt-2 py-3 bg-[#f4f4f6] hover:bg-[#36d67e] text-[#050507] font-inter font-semibold text-xs uppercase tracking-widest rounded-[6px] text-center transition-colors"
             >
               INITIALIZE SYSTEM
             </button>
@@ -165,4 +185,3 @@ export function Header({ onContactClick }: HeaderProps) {
     </header>
   );
 }
-

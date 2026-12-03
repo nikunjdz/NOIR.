@@ -1,211 +1,180 @@
-@import url('https://fonts.googleapis.com/css2?family=Italiana&family=Manrope:wght@300;400;600;700&family=Marck+Script&family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
 @import "tailwindcss";
 
-@theme {
-  --font-manrope: "Manrope", sans-serif;
-  --font-italiana: "Italiana", serif;
-  --font-marck: "Marck Script", cursive;
-}
-
 :root {
-  --header-height: clamp(3.5rem, 5vh, 4.25rem);
-  --pad-x: clamp(1rem, 4vw, 4.5rem);
-  --pad-y: clamp(1rem, 2.5vh, 3.5rem);
-  --header-pt: clamp(0.75rem, 1.8vh, 1.25rem);
-  --gap-nav: clamp(1rem, 2.2vw, 2.25rem);
-  --logo: clamp(1.2rem, 1.4vw + 0.8rem, 1.85rem);
-  --logo-deg: clamp(0.65rem, 0.4vw + 0.45rem, 0.85rem);
-  --nav: clamp(0.7rem, 0.35vw + 0.55rem, 0.875rem);
-  --headline: clamp(1.65rem, 7.5vw, 4.8rem);
-  --body: clamp(0.75rem, 0.35vw + 0.55rem, 0.875rem);
-  --micro: clamp(0.6rem, 0.25vw + 0.5rem, 0.72rem);
-  --btn-px: clamp(0.9rem, 1.3vw, 1.6rem);
-  --btn-py: clamp(0.55rem, 0.85vh, 0.8rem);
-  --btn-gap: clamp(0.45rem, 0.9vw, 0.85rem);
-  --feature-pad: clamp(0.85rem, 1.4vw, 1.4rem);
-  --feature-min: clamp(10rem, 15vw, 17rem);
-  --globe: clamp(1.6rem, 2.2vw + 0.5rem, 2.75rem);
-  --checker-w: clamp(1.5rem, 3.5vw, 3.8rem);
-  --checker-h: clamp(0.75rem, 1.75vw, 1.9rem);
-  --corner: clamp(0.55rem, 0.35vw + 0.35rem, 0.85rem);
-  --icon: clamp(0.85rem, 0.55vw + 0.6rem, 1.15rem);
-  --drawer-pad: clamp(1.25rem, 2.5vw, 2.25rem);
-  --drawer-max: clamp(20rem, 32vw, 32rem);
-  --section-gap: clamp(0.75rem, 1.5vh, 1.5rem);
-  --main-py: clamp(1.25rem, 3vh, 3.25rem);
+  color-scheme: light;
+  --blue: #2b8bf2;
+  --blue-hover: #1f78dc;
+  --ink: #14161c;
+  --muted: #7b7f8a;
+  --line: #e6e7ea;
+  --paper: #ffffff;
+  --backdrop: #bdbdbd;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+
+  --font-sans: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Newsreader", "Iowan Old Style", Georgia, serif;
 }
 
-.font-orbitron {
-  font-family: 'Orbitron', -apple-system, BlinkMacSystemFont, sans-serif;
-}
-
-.font-jakarta {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-}
-
-.font-manrope {
-  font-family: 'Manrope', sans-serif;
-}
-
-.font-italiana {
-  font-family: 'Italiana', serif;
-}
-
-.font-marck {
-  font-family: 'Marck Script', cursive;
-}
-
-.font-mono {
-  font-family: 'JetBrains Mono', monospace;
+*, *::before, *::after {
+  box-sizing: border-box;
 }
 
 html, body {
-  background-color: #ffffff;
-  color: #000000;
   margin: 0;
   padding: 0;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
   overflow-x: clip;
   width: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  /* iOS momentum scrolling */
   -webkit-overflow-scrolling: touch;
 }
 
-/* ── Lenis smooth scroll base styles ─────────────────── */
+::selection {
+  background: var(--blue);
+  color: #ffffff;
+}
+
+.font-sans-tight {
+  font-family: var(--font-sans);
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif);
+  font-variation-settings: "opsz" 60, "wght" 340;
+  font-weight: 340;
+}
+
+/* ── Full-bleed Page Container ─────────────────────── */
+.sky-sheet {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  background: var(--paper);
+  padding: 0;
+  min-height: 100svh;
+  position: relative;
+}
+
+/* ── Lenis smooth scroll base styles ───────────────── */
 html.lenis, html.lenis body {
   height: auto;
 }
-
 .lenis.lenis-smooth {
   scroll-behavior: auto !important;
 }
-
 .lenis.lenis-smooth [data-lenis-prevent] {
   overscroll-behavior: contain;
 }
-
 .lenis.lenis-stopped {
   overflow: hidden;
 }
 
-.lenis.lenis-smooth iframe {
-  pointer-events: none;
+/* ── Line Mask Reveal (Intro & Night Band) ─────────── */
+.line-mask {
+  overflow: hidden;
+  display: block;
+}
+.line-mask-inner {
+  display: block;
+  transform: translateY(108%);
+  transition: transform 1s var(--ease);
+}
+.line-mask-inner.is-visible {
+  transform: translateY(0);
 }
 
-/* ── GPU compositing hints for animated layers ──────── */
-#scroll-video-engine canvas,
-#scroll-video-engine video {
-  transform: translateZ(0);
-  backface-visibility: hidden;
+/* ── Scroll Reveal (Features) ──────────────────────── */
+.sky-reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+}
+.sky-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
-/* Hero section text — promote to own compositing layer */
-#hero-headline {
-  transform: translateZ(0);
-}
-
-/* Capability cards — smooth hover lift */
-#capabilities-section .group {
-  transform: translateZ(0);
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 0.2s ease;
-}
-
-#capabilities-section .group:hover {
-  transform: translateY(-4px) translateZ(0);
-}
-
-/* ── Scroll-driven fade-in animation ─────────────────── */
-@keyframes fadeSlideUp {
-  from {
+/* ── Avatar Pop-in ─────────────────────────────────── */
+@keyframes avatarPop {
+  0% {
     opacity: 0;
-    transform: translateY(28px) translateZ(0);
+    transform: scale(0.6);
   }
-  to {
+  100% {
     opacity: 1;
-    transform: translateY(0) translateZ(0);
+    transform: scale(1);
   }
 }
-
-.scroll-reveal {
-  animation: fadeSlideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+.avatar-pop {
+  opacity: 0;
+  animation: avatarPop 0.55s var(--ease) forwards;
 }
 
-/* ── Smooth section transitions ─────────────────────── */
-section {
-  position: relative;
+/* ── Marquee Logo Strip (26s infinite left scroll) ── */
+@keyframes marqueeLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-33.333333%, 0, 0);
+  }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeLeft 26s linear infinite;
+  will-change: transform;
+}
+.marquee-wrap:hover .marquee-track {
+  animation-play-state: paused;
 }
 
-/* ── Beat overlay — GPU‑accelerated compositing ─────── */
-#scroll-video-engine [style*="transform"] {
-  will-change: transform, opacity;
-  backface-visibility: hidden;
+/* ── Hamburger two-line spread on hover ────────────── */
+.burger-btn .line-top {
+  transform: translateY(-3px);
+  transition: transform 0.28s var(--ease);
+}
+.burger-btn .line-bot {
+  transform: translateY(3px);
+  transition: transform 0.28s var(--ease);
+}
+.burger-btn:hover .line-top {
+  transform: translateY(-5px);
+}
+.burger-btn:hover .line-bot {
+  transform: translateY(5px);
 }
 
-/* ── Red section text rendering ─────────────────────── */
-#red-manifesto-section {
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
-/* ── Sticky video section: prevent subpixel jitter ───── */
-#scroll-video-engine .sticky {
-  transform: translateZ(0);
-  backface-visibility: hidden;
-}
-
-/* ── Custom scrollbar ────────────────────────────────── */
+/* ── Scrollbar ─────────────────────────────────────── */
 ::-webkit-scrollbar {
-  width: 4px;
+  width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #d4d4d6;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d4d4d8;
-  border-radius: 4px;
+  background: #8c909b;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #000000;
+  background: #14161c;
 }
 
-/* ── Scroll-reveal items ────────────────────────── */
-.reveal-item {
-  opacity: 0;
-  transform: translateY(24px) translateZ(0);
-  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.reveal-item.scroll-reveal-visible {
-  opacity: 1;
-  transform: translateY(0) translateZ(0);
-}
-
-/* ── Shimmer for loading states ──────────────────────── */
-@keyframes shimmer {
-  0%   { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-/* ── Motion-reduce: honour prefers-reduced-motion ───── */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  .line-mask-inner,
+  .sky-reveal,
+  .avatar-pop {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
   }
-  .scroll-reveal {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
-  .reveal-item {
-    opacity: 1;
-    transform: none;
-    transition: none;
+  .marquee-track {
+    animation: none !important;
   }
 }

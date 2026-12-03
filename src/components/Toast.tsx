@@ -20,12 +20,12 @@ export function ToastContainer({ toasts }: ToastProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.95 }}
             transition={{ duration: 0.2 }}
-            className="bg-black text-white px-4 py-3 rounded-md shadow-xl flex items-center gap-3 border border-gray-800 pointer-events-auto"
+            className="bg-white text-[#14161c] px-4 py-3 shadow-xl flex items-center gap-3 border border-[#e6e7ea] pointer-events-auto"
           >
-            <div className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
-              <Check strokeWidth={2.5} className="w-3.5 h-3.5 text-emerald-400" />
+            <div className="w-5 h-5 rounded-full bg-[#2b8bf2]/15 text-[#2b8bf2] flex items-center justify-center shrink-0">
+              <Check strokeWidth={2.5} className="w-3.5 h-3.5 text-[#2b8bf2]" />
             </div>
-            <p className="font-jakarta text-xs font-medium tracking-wide text-gray-100 flex-1 leading-snug">
+            <p className="font-sans-tight text-xs font-medium text-[#14161c] flex-1 leading-snug">
               {toast.text}
             </p>
           </motion.div>
