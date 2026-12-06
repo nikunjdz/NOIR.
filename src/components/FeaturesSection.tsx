@@ -1,27 +1,28 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import {
-  PhoneCall,
-  GitBranch,
-  CalendarCheck,
-  ShieldCheck,
-  MessageSquare,
-  Sparkles,
-  Bell,
-  Share2,
-  Video,
+  Inbox,
+  FileText,
   UserCheck,
-  BarChart3,
-  TrendingUp,
-  Layers,
-  Zap,
-  Database,
-  MousePointerClick,
+  AlertTriangle,
+  BookOpen,
+  ClipboardList,
+  Users,
+  MessageSquare,
+  FolderSearch,
+  ListFilter,
+  Sparkles,
+  Send,
+  GitBranch,
+  ArrowLeftRight,
+  KeyRound,
+  FileCheck2,
   Play,
   ExternalLink,
   ArrowUpRight,
+  ArrowRight,
 } from 'lucide-react';
 import { ASSETS } from './SkyTearCanvas';
-import { PROVEN_PROJECTS } from '../data';
+import { WORKFLOW_DEMOS, OTHER_TOOLS_EXPERIMENTS, type ClientProject } from '../data';
 
 interface FeaturesSectionProps {
   onSelectService: () => void;
@@ -33,154 +34,213 @@ interface TabSpec {
   heading: string;
   paragraph: string;
   items: { title: string; desc: string; icon: ReactNode }[];
-  chartTag: string;
-  bars: number[];
-  highlightDay: number; // 0 = Mon .. 6 = Sun
-  lineHeightPct: number;
+  workflowSteps: string[];
 }
-
-const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 const TABS: TabSpec[] = [
   {
-    id: 'voice-n8n',
-    label: 'Voice & n8n',
-    heading: 'Instant AI voice call qualification',
+    id: 'enquiry-workflows',
+    label: 'Enquiry workflows',
+    heading: 'Give every new enquiry a clear next step',
     paragraph:
-      'When a prospect fills your form, our AI voice agent calls within 15 seconds, qualifies budget and timeline, and syncs directly into your CRM.',
+      'Connect your enquiry form to an agreed inbox, spreadsheet or CRM. Capture the right details, send an approved acknowledgement and give your team a clear follow-up task.',
     items: [
       {
-        title: '< 15s AI Calling',
-        desc: 'Immediate outbound voice dispatch',
-        icon: <PhoneCall className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
+        title: 'Enquiry capture',
+        desc: 'Bring new enquiries into one agreed destination',
+        icon: <Inbox className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
       },
       {
-        title: 'Qualification',
-        desc: 'Multi-branch budget & fit dialogues',
-        icon: <GitBranch className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
+        title: 'Useful details',
+        desc: 'Collect the information your team needs next',
+        icon: <FileText className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
       },
       {
-        title: 'Calendar Sync',
-        desc: 'Direct booking & CRM webhooks',
-        icon: <CalendarCheck className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
-      },
-      {
-        title: 'n8n Fallbacks',
-        desc: 'Self-healing error recovery loops',
-        icon: <ShieldCheck className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
-      },
-    ],
-    chartTag: '< 15s Response',
-    bars: [14, 56, 74, 100, 74, 56, 56],
-    highlightDay: 2, // Wed
-    lineHeightPct: 60,
-  },
-  {
-    id: 'whatsapp-ai',
-    label: 'WhatsApp AI',
-    heading: 'Autonomous WhatsApp & Gemini bots',
-    paragraph:
-      'Custom Google Gemini conversational agents handling customer support, appointment booking, follow-ups and rehab tracking 24/7 — saving 25+ hours every week.',
-    items: [
-      {
-        title: 'Gemini AI',
-        desc: 'Context-aware dynamic replies',
-        icon: <Sparkles className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
-      },
-      {
-        title: 'Appointments',
-        desc: 'Automated scheduling & reminders',
-        icon: <Bell className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
-      },
-      {
-        title: 'Client Tracking',
-        desc: 'Automated check-ins & coaching ops',
-        icon: <MessageSquare className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
-      },
-      {
-        title: 'Multi-channel',
-        desc: 'WhatsApp, ManyChat & Instagram',
-        icon: <Share2 className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
-      },
-    ],
-    chartTag: '25+ hrs saved',
-    bars: [40, 48, 62, 70, 96, 30, 22],
-    highlightDay: 4, // Fri
-    lineHeightPct: 38,
-  },
-  {
-    id: 'ai-ads',
-    label: 'AI Creatives',
-    heading: 'Programmatic AI ad generation',
-    paragraph:
-      'High-converting generative video hooks, realistic AI UGC avatars, and algorithmic A/B testing multiplying ROAS across Meta and Google.',
-    items: [
-      {
-        title: 'Video Hooks',
-        desc: 'Generative scroll-stopping openers',
-        icon: <Video className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
-      },
-      {
-        title: 'UGC Avatars',
-        desc: 'Lifelike synthetic ad presenters',
+        title: 'Team handoff',
+        desc: 'Route each enquiry to the right person',
         icon: <UserCheck className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
       },
       {
-        title: 'A/B Matrix',
-        desc: 'Automated creative split testing',
-        icon: <BarChart3 className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
-      },
-      {
-        title: '4.8x ROAS',
-        desc: 'Programmatic spend optimization',
-        icon: <TrendingUp className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
+        title: 'Failure handling',
+        desc: 'Agree how failed runs are flagged and reviewed',
+        icon: <AlertTriangle className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
       },
     ],
-    chartTag: '4.8x ROAS',
-    bars: [30, 44, 58, 88, 72, 90, 64],
-    highlightDay: 3, // Thu
-    lineHeightPct: 50,
+    workflowSteps: [
+      'Form received',
+      'Details recorded',
+      'Acknowledgement',
+      'Team follow-up',
+    ],
   },
   {
-    id: '3d-web',
-    label: '3D Platforms',
-    heading: '3D websites & conversion funnels',
+    id: 'support-assistants',
+    label: 'Support assistants',
+    heading: 'Handle repeat questions with a clear human handoff',
     paragraph:
-      'Sub-100ms loading digital platforms with interactive 3D shaders, custom RAG knowledgebases, and automated lead capture engineered for scale.',
+      'Build an assistant around your approved FAQs and business information. Define what it can answer, what it must avoid and when a person should take over. Channel access and messaging costs are agreed before the build.',
     items: [
       {
-        title: 'WebGL Shaders',
-        desc: 'Interactive GPU-driven surfaces',
-        icon: <Layers className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
+        title: 'Approved information',
+        desc: 'Start with answers and source material you approve',
+        icon: <BookOpen className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
       },
       {
-        title: '99/100 Speed',
-        desc: 'Sub-100ms edge page delivery',
-        icon: <Zap className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
+        title: 'Request capture',
+        desc: 'Collect details for your team to review',
+        icon: <ClipboardList className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
       },
       {
-        title: 'RAG Models',
-        desc: 'Custom fine-tuned LLM pipelines',
-        icon: <Database className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
+        title: 'Human handoff',
+        desc: 'Send exceptions and uncertain questions to a person',
+        icon: <Users className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
       },
       {
-        title: 'Lead Capture',
-        desc: 'Direct CRM & Tally intake sync',
-        icon: <MousePointerClick className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
+        title: 'Channel fit',
+        desc: 'Choose one suitable channel for the first setup',
+        icon: <MessageSquare className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
       },
     ],
-    chartTag: '99/100 Speed',
-    bars: [52, 92, 66, 60, 78, 36, 44],
-    highlightDay: 1, // Tue
-    lineHeightPct: 30,
+    workflowSteps: ['Question received', 'Approved answer or human handoff'],
+  },
+  {
+    id: 'reporting-workflows',
+    label: 'Reporting workflows',
+    heading: 'Turn scattered updates into a useful summary',
+    paragraph:
+      'Bring selected information into a scheduled digest or report. Use AI where it helps summarise text, with source links and human review for important decisions.',
+    items: [
+      {
+        title: 'Source collection',
+        desc: 'Gather updates from agreed, accessible sources',
+        icon: <FolderSearch className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
+      },
+      {
+        title: 'Organisation',
+        desc: 'Filter duplicates and structure the information',
+        icon: <ListFilter className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
+      },
+      {
+        title: 'AI summaries',
+        desc: 'Draft concise summaries for review',
+        icon: <Sparkles className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
+      },
+      {
+        title: 'Scheduled delivery',
+        desc: 'Send the report to an agreed destination',
+        icon: <Send className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
+      },
+    ],
+    workflowSteps: ['Collect', 'Organise', 'Summarise', 'Deliver'],
+  },
+  {
+    id: 'tool-integrations',
+    label: 'Tool integrations',
+    heading: 'Connect the tools your team already works in',
+    paragraph:
+      'Reduce repeated copying between forms, spreadsheets, inboxes and business software. I check API access and integration limits before proposing the workflow.',
+    items: [
+      {
+        title: 'Workflow mapping',
+        desc: 'Identify the trigger, data and destination',
+        icon: <GitBranch className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
+      },
+      {
+        title: 'Data mapping',
+        desc: 'Match fields and formats between systems',
+        icon: <ArrowLeftRight className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
+      },
+      {
+        title: 'Integration checks',
+        desc: 'Confirm permissions, API access and limits',
+        icon: <KeyRound className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
+      },
+      {
+        title: 'Clear handover',
+        desc: 'Document how to use and maintain the setup',
+        icon: <FileCheck2 className="w-4 h-4 text-[#2b8bf2]" strokeWidth={1.75} />,
+      },
+    ],
+    workflowSteps: ['Trigger', 'Validate', 'Update destination', 'Notify'],
   },
 ];
+
+function DemoCard({ proj, delay }: { proj: ClientProject; delay: number }) {
+  return (
+    <div
+      data-delay={String(delay)}
+      className="sky-reveal bg-white border-r border-b border-[#e6e7ea] p-6 sm:p-8 flex flex-col justify-between hover:bg-[#f9fafb] transition-colors"
+    >
+      <div>
+        <div className="flex items-center justify-between gap-2 mb-4">
+          <span className="font-sans-tight text-[11px] uppercase tracking-[0.12em] text-[#7b7f8a] font-medium">
+            {proj.code} &middot; {proj.category}
+          </span>
+          <span className="font-sans-tight text-[11px] px-2 py-0.5 bg-[#2b8bf2]/10 text-[#2b8bf2] font-medium shrink-0">
+            {proj.badge}
+          </span>
+        </div>
+
+        <h4 className="font-serif-editorial text-[24px] leading-[1.12] tracking-[-0.02em] text-[#14161c] m-0">
+          {proj.title}
+        </h4>
+
+        <p className="mt-3 font-sans-tight text-[14.5px] text-[#7b7f8a] leading-[1.55]">
+          {proj.description}
+        </p>
+
+        <div className="mt-4 pt-4 border-t border-[#e6e7ea] flex flex-wrap gap-1.5">
+          {proj.tech.map((t) => (
+            <span
+              key={t}
+              className="font-sans-tight text-[11.5px] px-2 py-0.5 border border-[#e6e7ea] text-[#7b7f8a] bg-white"
+            >
+              {t}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-6 pt-4 border-t border-[#e6e7ea] flex flex-wrap items-center justify-between gap-3">
+        <span className="font-sans-tight text-[12.5px] text-[#7b7f8a]">
+          {proj.impact}
+        </span>
+        {(proj.loomUrl || proj.liveUrl) && (
+          <div className="flex items-center gap-2 shrink-0">
+            {proj.loomUrl && (
+              <a
+                href={proj.loomUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#e6e7ea] hover:border-[#14161c] text-[#14161c] font-sans-tight text-[12px] font-medium no-underline transition-colors"
+              >
+                <Play className="w-3 h-3 fill-current" />
+                <span>{proj.loomLabel ?? 'Watch demo'}</span>
+              </a>
+            )}
+            {proj.liveUrl && (
+              <a
+                href={proj.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#2b8bf2] hover:bg-[#1f78dc] text-white font-sans-tight text-[12px] font-medium no-underline transition-colors"
+              >
+                <ExternalLink className="w-3 h-3" />
+                <span>{proj.liveLabel ?? 'Open'}</span>
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const imageCardRef = useRef<HTMLDivElement>(null);
   const bgImgRef = useRef<HTMLImageElement>(null);
-  const chartCardRef = useRef<HTMLDivElement>(null);
+  const flowCardRef = useRef<HTMLDivElement>(null);
 
   const [activeIdx, setActiveIdx] = useState(0);
   const [displayedIdx, setDisplayedIdx] = useState(0);
@@ -206,7 +266,7 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
           }
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0.08 }
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
@@ -239,7 +299,7 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
     setProgressKey((k) => k + 1);
   };
 
-  // Interactive parallax on Statues collage + Frosted Glass Chart Card
+  // Interactive parallax on Statues collage + Frosted Glass Workflow Card
   const handleImagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const box = imageCardRef.current;
     if (!box) return;
@@ -250,8 +310,8 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
     if (bgImgRef.current) {
       bgImgRef.current.style.transform = `translate3d(${(-nx * 10).toFixed(2)}px, ${(-ny * 10).toFixed(2)}px, 0) scale(1.05)`;
     }
-    if (chartCardRef.current) {
-      chartCardRef.current.style.transform = `perspective(900px) translate3d(${(nx * 14).toFixed(2)}px, ${(ny * 14).toFixed(2)}px, 0) rotateX(${(-ny * 4).toFixed(2)}deg) rotateY(${(nx * 4).toFixed(2)}deg)`;
+    if (flowCardRef.current) {
+      flowCardRef.current.style.transform = `perspective(900px) translate3d(${(nx * 14).toFixed(2)}px, ${(ny * 14).toFixed(2)}px, 0) rotateX(${(-ny * 4).toFixed(2)}deg) rotateY(${(nx * 4).toFixed(2)}deg)`;
     }
   };
 
@@ -259,14 +319,14 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
     if (bgImgRef.current) {
       bgImgRef.current.style.transform = 'translate3d(0, 0, 0) scale(1.05)';
     }
-    if (chartCardRef.current) {
-      chartCardRef.current.style.transform =
+    if (flowCardRef.current) {
+      flowCardRef.current.style.transform =
         'perspective(900px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg)';
     }
   };
 
   const tab = TABS[displayedIdx];
-  const barTab = TABS[activeIdx];
+  const activeTab = TABS[activeIdx];
 
   return (
     <section
@@ -285,9 +345,9 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
         {/* Left Column: Tab bar + Heading + Paragraph + 2x2 Features */}
         <div className="flex-1 flex flex-col justify-between min-w-0">
           <div>
-            {/* Solid blue tab bar (up to 580px wide, 52px tall, 6px padding) */}
+            {/* Solid blue tab bar (up to 640px wide, 52px tall, 6px padding) */}
             <div
-              className="sky-reveal relative w-full max-w-[580px] h-[52px] bg-[#2b8bf2] p-[6px] grid grid-cols-4 items-center select-none"
+              className="sky-reveal relative w-full max-w-[640px] h-[52px] bg-[#2b8bf2] p-[6px] grid grid-cols-4 items-center select-none"
               data-delay="0"
               onMouseEnter={() => setTabHover(true)}
               onMouseLeave={() => setTabHover(false)}
@@ -310,7 +370,7 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
                     key={t.id}
                     type="button"
                     onClick={() => handleTabClick(i)}
-                    className={`relative z-10 h-full flex items-center justify-center font-sans-tight font-medium text-[12px] sm:text-[14px] tracking-[-0.01em] bg-transparent border-0 cursor-pointer transition-colors duration-300 px-1 ${
+                    className={`relative z-10 h-full flex items-center justify-center font-sans-tight font-medium text-[11px] sm:text-[13px] tracking-[-0.01em] bg-transparent border-0 cursor-pointer transition-colors duration-300 px-1.5 ${
                       isActive ? 'text-[#14161c]' : 'text-white hover:text-white/85'
                     }`}
                   >
@@ -349,7 +409,7 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
                 style={{
                   fontSize: 'clamp(34px, 3.75vw, 54px)',
                   lineHeight: 1.02,
-                  maxWidth: '8.7em',
+                  maxWidth: '9.5em',
                   letterSpacing: '-0.03em',
                 }}
               >
@@ -360,7 +420,7 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
                 style={{
                   fontSize: '17.5px',
                   lineHeight: 1.5,
-                  maxWidth: '27.5em',
+                  maxWidth: '28em',
                 }}
               >
                 {tab.paragraph}
@@ -370,7 +430,7 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
 
           {/* 4 Feature items in 2x2 grid pinned to bottom (1 col below 480px) */}
           <div
-            className="sky-reveal mt-12 min-[860px]:mt-16 grid grid-cols-1 min-[480px]:grid-cols-2 gap-x-8 gap-y-7 max-w-[560px]"
+            className="sky-reveal mt-12 min-[860px]:mt-16 grid grid-cols-1 min-[480px]:grid-cols-2 gap-x-8 gap-y-7 max-w-[580px]"
             data-delay="140"
             style={{
               filter: textTransitioning ? 'blur(6px)' : 'blur(0px)',
@@ -393,7 +453,7 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
           </div>
         </div>
 
-        {/* Right Column: Statues Collage (43.5% width) + Floating Glass Chart Card */}
+        {/* Right Column: Decorative Image (alt="") + Floating Example Workflow Card */}
         <div
           ref={imageCardRef}
           onPointerMove={handleImagePointerMove}
@@ -407,7 +467,7 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
           <img
             ref={bgImgRef}
             src={ASSETS.statues}
-            alt="Classical statues collage against sky"
+            alt=""
             crossOrigin="anonymous"
             className="absolute inset-0 w-full h-full object-cover transition-transform duration-300"
             style={{
@@ -416,10 +476,10 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
             }}
           />
 
-          {/* Floating Glass Chart Card over top-right corner */}
+          {/* Floating Glass Example Workflow Card (no fake performance chart) */}
           <div
-            ref={chartCardRef}
-            className="absolute top-4 right-4 sm:top-6 sm:right-6 w-[66%] min-[480px]:w-[54%] max-w-[340px] p-2.5 sm:p-3 transition-transform duration-300"
+            ref={flowCardRef}
+            className="absolute top-4 right-4 sm:top-6 sm:right-6 w-[74%] min-[480px]:w-[58%] max-w-[340px] p-2.5 sm:p-3 transition-transform duration-300"
             style={{
               background: 'rgba(255, 255, 255, 0.34)',
               backdropFilter: 'blur(14px)',
@@ -429,68 +489,32 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
               transitionTimingFunction: 'cubic-bezier(.2, .8, .2, 1)',
             }}
           >
-            <div className="bg-white rounded-[6px] p-3.5 sm:p-4 relative">
-              {/* Chart Plot Area */}
-              <div className="relative h-[135px] sm:h-[155px] flex items-end justify-between gap-1.5 sm:gap-2 pt-5">
-                {/* Dashed horizontal guide line + blue pill tag at left end */}
-                <div
-                  className="absolute left-0 right-0 flex items-center pointer-events-none transition-all duration-700"
-                  style={{
-                    bottom: `${barTab.lineHeightPct}%`,
-                    transitionTimingFunction: 'cubic-bezier(.2, .8, .2, 1)',
-                  }}
-                >
-                  <span className="relative z-10 px-2 py-0.5 rounded-full bg-[#2b8bf2] text-white font-sans-tight font-medium text-[10.5px] leading-tight whitespace-nowrap shadow-xs">
-                    {barTab.chartTag}
-                  </span>
-                  <div
-                    className="flex-1 h-[1px] border-t border-dashed border-[#c7cbd4]"
-                    style={{ marginLeft: '4px' }}
-                  />
-                </div>
-
-                {/* 7 Rounded Bars (Mon-Sun) */}
-                {barTab.bars.map((val, i) => {
-                  const isHl = i === barTab.highlightDay;
-                  return (
-                    <div
-                      key={DAYS[i]}
-                      className="flex-1 h-full flex flex-col justify-end items-center relative"
-                    >
-                      <div
-                        className="w-full rounded-[4px] relative transition-all duration-[900ms]"
-                        style={{
-                          height: `${val}%`,
-                          backgroundColor: isHl ? '#2b8bf2' : '#e6e7ea',
-                          transitionDelay: `${i * 45}ms`,
-                          transitionTimingFunction: 'cubic-bezier(.2, .8, .2, 1)',
-                        }}
-                      >
-                        {isHl && (
-                          <div className="absolute top-1.5 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-white block" />
-                            <span className="w-2.5 h-[1.5px] bg-white/80 block" />
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
+            <div className="bg-white rounded-[6px] p-3.5 sm:p-4">
+              <div className="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-[#e6e7ea]">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#2b8bf2] text-white font-sans-tight font-medium text-[11px] leading-tight">
+                  Example workflow
+                </span>
+                <span className="font-sans-tight text-[11px] text-[#7b7f8a] truncate">
+                  {activeTab.label}
+                </span>
               </div>
 
-              {/* Weekday Labels */}
-              <div className="mt-2 grid grid-cols-7 gap-1.5 sm:gap-2 text-center">
-                {DAYS.map((d, i) => (
-                  <span
-                    key={d}
-                    className={`font-sans-tight text-[10px] sm:text-[11px] ${
-                      i === barTab.highlightDay
-                        ? 'text-[#14161c] font-semibold'
-                        : 'text-[#7b7f8a]'
-                    }`}
+              <div className="flex flex-col gap-2">
+                {activeTab.workflowSteps.map((step, stepIdx) => (
+                  <div
+                    key={step}
+                    className="flex items-center gap-2.5 px-2.5 py-2 bg-[#f7f8fa] border border-[#e6e7ea] rounded-[4px]"
                   >
-                    {d}
-                  </span>
+                    <span className="w-5 h-5 rounded-full bg-[#2b8bf2]/12 text-[#2b8bf2] font-sans-tight font-semibold text-[11px] inline-flex items-center justify-center shrink-0">
+                      {stepIdx + 1}
+                    </span>
+                    <span className="font-sans-tight font-medium text-[12.5px] text-[#14161c] leading-snug flex-1">
+                      {step}
+                    </span>
+                    {stepIdx < activeTab.workflowSteps.length - 1 && (
+                      <ArrowRight className="w-3.5 h-3.5 text-[#7b7f8a] shrink-0" />
+                    )}
+                  </div>
                 ))}
               </div>
             </div>
@@ -506,18 +530,18 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
         }
       `}</style>
 
-      {/* Proven Systems & Live Demos (NOIR's 5 Production Systems in exact Sky Tear paper/hairline/blue style) */}
+      {/* Founder-Built Demos Section */}
       <div
         id="proven-section"
         className="mt-20 sm:mt-28 pt-14 sm:pt-20 border-t border-[#e6e7ea]"
       >
         <div
-          className="sky-reveal flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 sm:mb-12"
+          className="sky-reveal flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12"
           data-delay="0"
         >
           <div>
             <div className="font-sans-tight text-[12px] uppercase tracking-[0.14em] text-[#2b8bf2] font-medium mb-2">
-              Proven Systems &amp; Live Demos
+              FOUNDER-BUILT DEMOS
             </div>
             <h3
               className="font-serif-editorial text-[#14161c] m-0"
@@ -527,116 +551,70 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
                 letterSpacing: '-0.03em',
               }}
             >
-              Built &amp; shipped in production
+              Explore the workflows before you buy
             </h3>
+            <p className="mt-3 mb-0 font-sans-tight text-[15px] sm:text-[16px] text-[#7b7f8a] max-w-[600px] leading-[1.5]">
+              These are self-built examples, not client results. Explore the approach,
+              then we can check whether a similar workflow fits your business.
+            </p>
           </div>
           <button
             type="button"
             onClick={onSelectService}
-            className="self-start md:self-auto h-[46px] px-7 bg-[#2b8bf2] hover:bg-[#1f78dc] text-white font-sans-tight font-medium text-[15px] border-0 cursor-pointer transition-colors inline-flex items-center gap-2"
+            className="self-start md:self-auto h-[46px] px-7 bg-[#2b8bf2] hover:bg-[#1f78dc] text-white font-sans-tight font-medium text-[15px] border-0 cursor-pointer transition-colors inline-flex items-center gap-2 shrink-0"
           >
-            <span>Deploy System</span>
+            <span>Discuss my workflow</span>
             <ArrowUpRight className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Crisp Hairline Grid of PROVEN_PROJECTS (no rounded corners) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-t border-l border-[#e6e7ea]">
-          {PROVEN_PROJECTS.map((proj, idx) => (
-            <div
-              key={proj.id}
-              data-delay={String(idx * 65)}
-              className="sky-reveal bg-white border-r border-b border-[#e6e7ea] p-6 sm:p-8 flex flex-col justify-between hover:bg-[#f9fafb] transition-colors"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-4">
-                  <span className="font-sans-tight text-[11px] uppercase tracking-[0.12em] text-[#7b7f8a] font-medium">
-                    {proj.code} &middot; {proj.category}
-                  </span>
-                  <span className="font-sans-tight text-[11px] px-2 py-0.5 bg-[#2b8bf2]/10 text-[#2b8bf2] font-medium">
-                    {proj.badge}
-                  </span>
-                </div>
-
-                <h4 className="font-serif-editorial text-[24px] leading-[1.12] tracking-[-0.02em] text-[#14161c] m-0">
-                  {proj.title}
-                </h4>
-
-                <p className="mt-3 font-sans-tight text-[14.5px] text-[#7b7f8a] leading-[1.5]">
-                  {proj.description}
-                </p>
-
-                <div className="mt-4 pt-4 border-t border-[#e6e7ea] flex flex-wrap gap-1.5">
-                  {proj.tech.map((t) => (
-                    <span
-                      key={t}
-                      className="font-sans-tight text-[11.5px] px-2 py-0.5 border border-[#e6e7ea] text-[#7b7f8a] bg-white"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-6 pt-4 border-t border-[#e6e7ea] flex items-center justify-between gap-3">
-                <span className="font-sans-tight text-[13px] font-medium text-[#14161c]">
-                  {proj.impact}
-                </span>
-                <div className="flex items-center gap-2 shrink-0">
-                  {proj.loomUrl && (
-                    <a
-                      href={proj.loomUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 border border-[#e6e7ea] hover:border-[#14161c] text-[#14161c] font-sans-tight text-[12px] font-medium no-underline transition-colors"
-                    >
-                      <Play className="w-3 h-3 fill-current" />
-                      <span>Loom</span>
-                    </a>
-                  )}
-                  {proj.liveUrl && (
-                    <a
-                      href={proj.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#2b8bf2] hover:bg-[#1f78dc] text-white font-sans-tight text-[12px] font-medium no-underline transition-colors"
-                    >
-                      <ExternalLink className="w-3 h-3" />
-                      <span>Live</span>
-                    </a>
-                  )}
-                </div>
-              </div>
-            </div>
+        {/* Primary 2x2 Grid: 3 Business Workflow Demos + Card 6 Starter Offer Summary */}
+        <div className="grid grid-cols-1 md:grid-cols-2 border-t border-l border-[#e6e7ea]">
+          {WORKFLOW_DEMOS.map((proj, idx) => (
+            <DemoCard key={proj.id} proj={proj} delay={idx * 65} />
           ))}
 
-          {/* 6th Grid Cell: Direct Intake / Custom Architecture */}
+          {/* Card 6: First-Offer Summary */}
           <div
-            data-delay="325"
+            data-delay="195"
             className="sky-reveal bg-[#f6f8fb] border-r border-b border-[#e6e7ea] p-6 sm:p-8 flex flex-col justify-between"
           >
             <div>
               <div className="font-sans-tight text-[11px] uppercase tracking-[0.12em] text-[#2b8bf2] font-medium mb-4">
-                CUSTOM ARCHITECTURE
+                START WITH ONE WORKFLOW
               </div>
               <h4 className="font-serif-editorial text-[26px] leading-[1.12] tracking-[-0.02em] text-[#14161c] m-0">
-                Engineered for your daily workflow
+                One useful automation. A clear starting scope.
               </h4>
-              <p className="mt-3 font-sans-tight text-[14.5px] text-[#7b7f8a] leading-[1.5]">
-                Your business should serve your life, not consume it. Let our algorithms
-                handle the heavy lifting while you focus on the vision.
+              <p className="mt-3 font-sans-tight text-[14.5px] text-[#7b7f8a] leading-[1.55]">
+                Start with one enquiry or admin workflow: one trigger, one destination and
+                agreed test cases. The recommended starter setup is ₹15,000, with delivery
+                targeted within five working days after scope, access and content are
+                ready. Software and usage charges are separate.
               </p>
             </div>
             <div className="mt-6 pt-4 border-t border-[#e6e7ea]">
               <button
                 type="button"
                 onClick={onSelectService}
-                className="w-full h-[44px] bg-[#14161c] hover:bg-[#2b8bf2] text-white font-sans-tight text-[14px] font-medium border-0 cursor-pointer transition-colors flex items-center justify-center gap-2"
+                className="w-full h-[46px] bg-[#14161c] hover:bg-[#2b8bf2] text-white font-sans-tight text-[14.5px] font-medium border-0 cursor-pointer transition-colors flex items-center justify-center gap-2"
               >
-                <span>Initialize NOIR</span>
+                <span>Discuss my workflow</span>
                 <ArrowUpRight className="w-4 h-4" />
               </button>
             </div>
+          </div>
+        </div>
+
+        {/* Visually Separated: Other tools and experiments (AnnoteIQ & Wiseman) */}
+        <div className="mt-12 sm:mt-14">
+          <div className="font-sans-tight text-[12px] uppercase tracking-[0.14em] text-[#7b7f8a] font-medium mb-4">
+            Other tools and experiments
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 border-t border-l border-[#e6e7ea]">
+            {OTHER_TOOLS_EXPERIMENTS.map((proj, idx) => (
+              <DemoCard key={proj.id} proj={proj} delay={idx * 65} />
+            ))}
           </div>
         </div>
       </div>

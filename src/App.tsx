@@ -1,15 +1,21 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Lenis from 'lenis';
 import { LiquidGlassNav } from './components/LiquidGlassNav';
 import { SkyHero } from './components/SkyHero';
-import { IntroAndLogos } from './components/IntroAndLogos';
+import { HeroIntroCopy, TechStackStrip } from './components/IntroAndLogos';
 import { FeaturesSection } from './components/FeaturesSection';
+import { OfferProcessFaqSection } from './components/OfferProcessFaqSection';
 import { NightBand } from './components/NightBand';
-import { useTallyPopup } from './hooks/useTallyPopup';
+import { ContactModal } from './components/ContactModal';
+import { LegalModal, type LegalDocType } from './components/LegalModal';
 
 export default function App() {
-  // ── Tally popup for INITIALIZE NOIR ─────────────────────────────────────
-  const { openPopup: openTally } = useTallyPopup();
+  const [contactOpen, setContactOpen] = useState(false);
+  const [legalDoc, setLegalDoc] = useState<LegalDocType>(null);
+
+  const openWorkflowModal = useCallback(() => {
+    setContactOpen(true);
+  }, []);
 
   // ── Lenis smooth scroll ──────────────────────────────────────────────────
   useEffect(() => {
@@ -67,22 +73,44 @@ export default function App() {
   return (
     <div id="noir-root" className="min-h-screen w-full bg-white">
       <div className="sky-sheet">
-        {/* Centered Cal.com-style Liquid Glass Nav with Stüssy-style NOIR logo */}
-        <LiquidGlassNav onContactClick={openTally} onNavigate={scrollToSection} />
+        {/* Centered Cal.com-style Liquid Glass Nav */}
+        <LiquidGlassNav onContactClick={openWorkflowModal} onNavigate={scrollToSection} />
 
         <main>
-          {/* 1. WebGL Torn-Paper Sky Hero */}
-          <SkyHero />
+          {/* Mobile puts headline, explanation & CTA (order-1) before the sky artwork (order-2); Desktop shows sky artwork first */}
+          <div className="flex flex-col">
+            <SkyHero className="order-2 min-[860px]:order-1" />
+            <HeroIntroCopy
+              onContactClick={openWorkflowModal}
+              onExploreDemos={() => scrollToSection('proven-section')}
+              className="order-1 min-[860px]:order-2"
+            />
+            <TechStackStrip className="order-3" />
+          </div>
 
-          {/* 2. Intro Row, Serif Headline & Marquee Logo Strip */}
-          <IntroAndLogos />
+          {/* 4. Services (4 coherent workflow tabs) & 5. Founder-Built Demos */}
+          <FeaturesSection onSelectService={openWorkflowModal} />
 
-          {/* 3. Tabbed Capabilities, Statues + Glass Chart & Proven Systems */}
-          <FeaturesSection onSelectService={openTally} />
+          {/* 6. Starter Offer (₹15,000), Process (How it works) & FAQ */}
+          <OfferProcessFaqSection onDiscussClick={openWorkflowModal} />
 
-          {/* 4. Night Band Torn Sky-to-Stars + Manifesto & Footer */}
-          <NightBand onContactClick={openTally} onNavigate={scrollToSection} />
+          {/* 7. Founder / About Band & 8. Footer */}
+          <NightBand
+            onContactClick={openWorkflowModal}
+            onNavigate={scrollToSection}
+            onOpenLegal={(doc) => setLegalDoc(doc)}
+          />
         </main>
+
+        {/* 9. Shortened Workflow Enquiry Modal */}
+        <ContactModal
+          isOpen={contactOpen}
+          onClose={() => setContactOpen(false)}
+          onOpenPrivacy={() => setLegalDoc('privacy')}
+        />
+
+        {/* Privacy Notice & Service Terms Modals */}
+        <LegalModal docType={legalDoc} onClose={() => setLegalDoc(null)} />
       </div>
     </div>
   );

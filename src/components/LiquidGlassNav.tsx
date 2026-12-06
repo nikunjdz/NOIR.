@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Menu, X, ArrowUpRight } from 'lucide-react';
+import { Menu, X, ArrowUpRight } from 'lucide-react';
 
 interface LiquidGlassNavProps {
   onContactClick: () => void;
@@ -75,7 +75,6 @@ function NoirStussyLogo() {
 }
 
 export function LiquidGlassNav({ onContactClick, onNavigate }: LiquidGlassNavProps) {
-  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLDivElement>(null);
@@ -84,13 +83,11 @@ export function LiquidGlassNav({ onContactClick, onNavigate }: LiquidGlassNavPro
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(e.target as Node)) {
-        setDropdownOpen(false);
         setMobileMenuOpen(false);
       }
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setDropdownOpen(false);
         setMobileMenuOpen(false);
       }
     };
@@ -103,7 +100,6 @@ export function LiquidGlassNav({ onContactClick, onNavigate }: LiquidGlassNavPro
   }, []);
 
   const handleNav = (id: string) => {
-    setDropdownOpen(false);
     setMobileMenuOpen(false);
     onNavigate(id);
   };
@@ -118,11 +114,11 @@ export function LiquidGlassNav({ onContactClick, onNavigate }: LiquidGlassNavPro
   };
 
   const navLinks = [
-    { label: 'Overview', id: 'intro-section', hasDrop: false },
-    { label: 'Systems', id: 'features-section', hasDrop: true },
-    { label: 'Capabilities', id: 'capabilities-section', hasDrop: false },
-    { label: 'Deployments', id: 'proven-section', hasDrop: false },
-    { label: 'Manifesto', id: 'red-manifesto-section', hasDrop: false },
+    { label: 'Overview', id: 'hero-section' },
+    { label: 'How it works', id: 'how-it-works-section' },
+    { label: 'Services', id: 'features-section' },
+    { label: 'Demos', id: 'proven-section' },
+    { label: 'About', id: 'red-manifesto-section' },
   ];
 
   return (
@@ -166,62 +162,40 @@ export function LiquidGlassNav({ onContactClick, onNavigate }: LiquidGlassNavPro
             handleNav('hero-section');
           }}
           className="relative z-10 flex items-center shrink-0 hover:opacity-85 transition-opacity no-underline pr-2"
-          aria-label="NOIR AI Automation Agency"
+          aria-label="Noir — AI Automation Agency"
         >
           <NoirStussyLogo />
         </a>
 
-        {/* Center: All options & Dropdown inside the liquid-glass bar */}
+        {/* Center: Navigation links inside the liquid-glass bar */}
         <nav
           aria-label="Main Navigation"
           className="relative z-10 hidden min-[860px]:flex items-center justify-center gap-1 lg:gap-2"
         >
-          {navLinks.map((item) => {
-            if (item.hasDrop) {
-              return (
-                <button
-                  key={item.label}
-                  type="button"
-                  onClick={() => setDropdownOpen((v) => !v)}
-                  aria-expanded={dropdownOpen}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[10px] font-sans-tight font-medium text-[13.5px] text-white/85 hover:text-white hover:bg-white/10 transition-colors cursor-pointer bg-transparent border-0"
-                >
-                  <span>{item.label}</span>
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 text-white/60 transition-transform duration-200 ${
-                      dropdownOpen ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
-              );
-            }
-
-            return (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() => handleNav(item.id)}
-                className="px-3 py-1.5 rounded-[10px] font-sans-tight font-medium text-[13.5px] text-white/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer bg-transparent border-0"
-              >
-                {item.label}
-              </button>
-            );
-          })}
+          {navLinks.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              onClick={() => handleNav(item.id)}
+              className="px-3 py-1.5 rounded-[10px] font-sans-tight font-medium text-[13.5px] text-white/85 hover:text-white hover:bg-white/10 transition-colors cursor-pointer bg-transparent border-0"
+            >
+              {item.label}
+            </button>
+          ))}
         </nav>
 
-        {/* Right: Light "Initialize" pill + Mobile Trigger */}
+        {/* Right: Light "Discuss my workflow" pill + Mobile Trigger */}
         <div className="relative z-10 flex items-center gap-2 shrink-0">
           <button
             id="hero-initialize-btn"
             type="button"
             onClick={() => {
-              setDropdownOpen(false);
               setMobileMenuOpen(false);
               onContactClick();
             }}
-            className="h-[34px] sm:h-[38px] px-4 sm:px-5 rounded-[11px] bg-[#f4f4f6] hover:bg-[#2b8bf2] text-[#14161c] hover:text-white font-sans-tight font-medium text-[13px] sm:text-[13.5px] tracking-[-0.01em] border-0 cursor-pointer transition-colors duration-200 inline-flex items-center gap-1.5 shadow-sm"
+            className="h-[34px] sm:h-[38px] px-3.5 sm:px-4 rounded-[11px] bg-[#f4f4f6] hover:bg-[#2b8bf2] text-[#14161c] hover:text-white font-sans-tight font-medium text-[12.5px] sm:text-[13.5px] tracking-[-0.01em] border-0 cursor-pointer transition-colors duration-200 inline-flex items-center gap-1.5 shadow-sm whitespace-nowrap"
           >
-            <span>Initialize</span>
+            <span>Discuss my workflow</span>
           </button>
 
           {/* Mobile Menu Button inside the liquid-glass pill */}
@@ -237,8 +211,8 @@ export function LiquidGlassNav({ onContactClick, onNavigate }: LiquidGlassNavPro
         </div>
       </div>
 
-      {/* Centered Liquid-Glass Dropdown Menu (Desktop Systems dropdown or Mobile menu) */}
-      {(dropdownOpen || mobileMenuOpen) && (
+      {/* Centered Liquid-Glass Dropdown Menu (Mobile menu) */}
+      {mobileMenuOpen && (
         <div
           className="mt-2.5 mx-auto w-full max-w-[540px] rounded-[18px] p-3 text-white shadow-2xl overflow-hidden"
           style={{
@@ -256,25 +230,37 @@ export function LiquidGlassNav({ onContactClick, onNavigate }: LiquidGlassNavPro
               {
                 code: '01',
                 title: 'Overview',
-                sub: 'Future Forward Automation',
-                id: 'intro-section',
+                sub: 'Automate repetitive admin',
+                id: 'hero-section',
               },
               {
                 code: '02',
-                title: 'Systems & Capabilities',
-                sub: 'Voice AI, WhatsApp & 3D Web',
-                id: 'features-section',
+                title: 'How it works',
+                sub: 'Three-step build & handover',
+                id: 'how-it-works-section',
               },
               {
                 code: '03',
-                title: 'Proven Deployments',
-                sub: 'Live Looms & Shipped Apps',
-                id: 'proven-section',
+                title: 'Services',
+                sub: 'Enquiries, support & reporting',
+                id: 'features-section',
               },
               {
                 code: '04',
-                title: 'Manifesto',
-                sub: 'Eliminate Chaos • N.J.O',
+                title: 'Demos',
+                sub: 'Founder-built examples',
+                id: 'proven-section',
+              },
+              {
+                code: '05',
+                title: 'Starter Offer',
+                sub: 'One workflow setup — ₹15,000',
+                id: 'offer-section',
+              },
+              {
+                code: '06',
+                title: 'About',
+                sub: 'Nikunj Tanwar · Udaipur',
                 id: 'red-manifesto-section',
               },
             ].map((item) => (
@@ -299,18 +285,17 @@ export function LiquidGlassNav({ onContactClick, onNavigate }: LiquidGlassNavPro
 
           <div className="mt-2 pt-2 border-t border-white/10 flex items-center justify-between px-2">
             <span className="font-sans-tight text-[12px] text-white/50">
-              NOIR Automation Architecture
+              Noir · Udaipur, India
             </span>
             <button
               type="button"
               onClick={() => {
-                setDropdownOpen(false);
                 setMobileMenuOpen(false);
                 onContactClick();
               }}
               className="px-3.5 py-1.5 rounded-[10px] bg-[#2b8bf2] hover:bg-[#1f78dc] text-white font-sans-tight font-medium text-[12.5px] border-0 cursor-pointer transition-colors"
             >
-              Initialize NOIR →
+              Discuss my workflow →
             </button>
           </div>
         </div>
