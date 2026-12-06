@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
+import { useLocalizedPrice } from '../hooks/useLocalizedPrice';
+import { TornPriceTag } from './TornPriceTag';
 
 interface LiquidGlassNavProps {
   onContactClick: () => void;
@@ -18,7 +20,7 @@ function NoirStussyLogo() {
       viewBox="0 0 190 66"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className="h-[24px] sm:h-[28px] w-auto block select-none"
+      className="h-[20px] sm:h-[26px] w-auto block select-none"
       aria-label="NOIR"
     >
       <defs>
@@ -75,6 +77,7 @@ function NoirStussyLogo() {
 }
 
 export function LiquidGlassNav({ onContactClick, onNavigate }: LiquidGlassNavProps) {
+  const { formattedPrice } = useLocalizedPrice();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLDivElement>(null);
@@ -185,7 +188,7 @@ export function LiquidGlassNav({ onContactClick, onNavigate }: LiquidGlassNavPro
         </nav>
 
         {/* Right: Light "Discuss my workflow" pill + Mobile Trigger */}
-        <div className="relative z-10 flex items-center gap-2 shrink-0">
+        <div className="relative z-10 flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             id="hero-initialize-btn"
             type="button"
@@ -193,7 +196,7 @@ export function LiquidGlassNav({ onContactClick, onNavigate }: LiquidGlassNavPro
               setMobileMenuOpen(false);
               onContactClick();
             }}
-            className="h-[34px] sm:h-[38px] px-3.5 sm:px-4 rounded-[11px] bg-[#f4f4f6] hover:bg-[#2b8bf2] text-[#14161c] hover:text-white font-sans-tight font-medium text-[12.5px] sm:text-[13.5px] tracking-[-0.01em] border-0 cursor-pointer transition-colors duration-200 inline-flex items-center gap-1.5 shadow-sm whitespace-nowrap"
+            className="h-[32px] sm:h-[38px] px-2.5 sm:px-4 rounded-[10px] sm:rounded-[11px] bg-[#f4f4f6] hover:bg-[#2b8bf2] text-[#14161c] hover:text-white font-sans-tight font-medium text-[11.5px] sm:text-[13.5px] tracking-[-0.01em] border-0 cursor-pointer transition-colors duration-200 inline-flex items-center gap-1.5 shadow-sm whitespace-nowrap"
           >
             <span>Discuss my workflow</span>
           </button>
@@ -204,7 +207,7 @@ export function LiquidGlassNav({ onContactClick, onNavigate }: LiquidGlassNavPro
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label="Toggle Navigation Menu"
             aria-expanded={mobileMenuOpen}
-            className="min-[860px]:hidden w-[34px] h-[34px] rounded-[10px] bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center cursor-pointer transition-colors"
+            className="min-[860px]:hidden w-[32px] h-[32px] rounded-[10px] bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center cursor-pointer transition-colors"
           >
             {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
@@ -254,8 +257,9 @@ export function LiquidGlassNav({ onContactClick, onNavigate }: LiquidGlassNavPro
               {
                 code: '05',
                 title: 'Starter Offer',
-                sub: 'One workflow setup — ₹15,000',
+                sub: `One workflow setup — ${formattedPrice}`,
                 id: 'offer-section',
+                hasPriceBadge: true,
               },
               {
                 code: '06',
@@ -277,7 +281,14 @@ export function LiquidGlassNav({ onContactClick, onNavigate }: LiquidGlassNavPro
                   <ArrowUpRight className="w-3.5 h-3.5 text-white/40 group-hover:text-white transition-colors" />
                 </div>
                 <div className="font-sans-tight text-[12px] text-white/55 mt-0.5">
-                  {item.sub}
+                  {'hasPriceBadge' in item && item.hasPriceBadge ? (
+                    <>
+                      One workflow setup —{' '}
+                      <TornPriceTag price={formattedPrice} size="sm" className="text-[11px]" />
+                    </>
+                  ) : (
+                    item.sub
+                  )}
                 </div>
               </button>
             ))}

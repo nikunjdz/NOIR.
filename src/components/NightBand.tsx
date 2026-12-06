@@ -35,18 +35,24 @@ export function NightBand({ onContactClick, onNavigate, onOpenLegal }: NightBand
       className="w-full bg-white pt-16 sm:pt-24 pb-6"
     >
       {/* Full-bleed Night Band Torn Sky-to-Stars Shader */}
-      <div className="relative w-full overflow-hidden min-h-[460px] sm:min-h-[440px] lg:min-h-[480px] flex flex-col justify-between">
+      <div className="relative w-full bg-[#0c1b2e] overflow-hidden min-h-[460px] sm:min-h-[440px] lg:min-h-[480px] flex flex-col justify-between">
         <SkyTearCanvas mode="night" className="absolute inset-0 w-full h-full" />
 
+        {/* Subtle scrim so white text stays readable over both cloud & night sides */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[5] bg-gradient-to-b from-black/35 via-black/20 to-black/55"
+        />
+
         {/* Overlay content in white */}
-        <div className="pointer-events-none relative z-10 px-4 py-8 sm:px-8 sm:py-10 lg:px-14 lg:py-12 flex-1 flex flex-col justify-between gap-8">
+        <div className="pointer-events-none relative z-10 px-4 py-8 sm:px-8 sm:py-10 lg:px-14 lg:py-12 flex-1 flex flex-col justify-between gap-8 min-w-0">
           {/* Top-left serif headline + founder paragraph */}
-          <div className="max-w-[660px]">
+          <div className="max-w-[660px] w-full min-w-0">
             <h2
-              className="font-serif-editorial text-white m-0 drop-shadow-[0_2px_14px_rgba(0,0,0,0.45)]"
+              className="font-serif-editorial text-white m-0 drop-shadow-[0_2px_14px_rgba(0,0,0,0.45)] break-words"
               style={{
-                fontSize: 'clamp(34px, 4.2vw, 60px)',
-                lineHeight: 0.98,
+                fontSize: 'clamp(28px, 4.2vw, 60px)',
+                lineHeight: 1.02,
                 letterSpacing: '-0.04em',
               }}
             >

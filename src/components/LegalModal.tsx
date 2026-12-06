@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import { X } from 'lucide-react';
+import { useLocalizedPrice } from '../hooks/useLocalizedPrice';
+import { TornPriceTag } from './TornPriceTag';
 
 export type LegalDocType = 'privacy' | 'terms' | null;
 
@@ -9,6 +11,8 @@ interface LegalModalProps {
 }
 
 export function LegalModal({ docType, onClose }: LegalModalProps) {
+  const { formattedPrice } = useLocalizedPrice();
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && docType) onClose();
@@ -87,7 +91,8 @@ export function LegalModal({ docType, onClose }: LegalModalProps) {
               <strong className="text-[#14161c] font-medium">1. Scope &amp; written quote:</strong>{' '}
               The starter setup covers one agreed enquiry or admin workflow (one trigger,
               up to two connected tools and one destination) with a recommended starter
-              fee of ₹15,000. Final scope, applicable taxes and total amount payable are
+              fee of <TornPriceTag price={formattedPrice} size="sm" />. Final scope,
+              applicable taxes and total amount payable are
               confirmed in a written quote before work begins. No payment is collected on
               this website.
             </p>

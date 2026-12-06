@@ -1,5 +1,7 @@
 import { Check, ArrowUpRight, Plus, Minus } from 'lucide-react';
 import { useState } from 'react';
+import { useLocalizedPrice } from '../hooks/useLocalizedPrice';
+import { TornPriceTag } from './TornPriceTag';
 
 interface OfferProcessFaqSectionProps {
   onDiscussClick: () => void;
@@ -61,27 +63,29 @@ const FAQS = [
 
 export function OfferProcessFaqSection({ onDiscussClick }: OfferProcessFaqSectionProps) {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const { formattedPrice } = useLocalizedPrice();
 
   return (
     <section className="w-full bg-white px-4 sm:px-8 min-[1100px]:px-14 pt-20 sm:pt-28">
       {/* 1. First Offer */}
       <div id="offer-section" className="pt-14 sm:pt-20 border-t border-[#e6e7ea]">
-        <div className="flex flex-col lg:flex-row justify-between gap-10 lg:gap-16">
+        <div className="flex flex-col lg:flex-row justify-between gap-10 lg:gap-12">
           {/* Left: Offer Header & Core Scope */}
-          <div className="lg:w-[44%] flex flex-col justify-between">
+          <div className="w-full min-w-0 lg:w-[49%] flex flex-col justify-between">
             <div>
               <div className="font-sans-tight text-[12px] uppercase tracking-[0.14em] text-[#2b8bf2] font-medium mb-2">
                 A practical first step
               </div>
               <h2
-                className="font-serif-editorial text-[#14161c] m-0"
+                className="font-serif-editorial text-[#14161c] m-0 flex flex-wrap sm:flex-nowrap items-center gap-x-2.5 gap-y-2 max-w-full"
                 style={{
-                  fontSize: 'clamp(34px, 3.6vw, 52px)',
-                  lineHeight: 1.02,
+                  fontSize: 'clamp(25px, 2.5vw, 42px)',
+                  lineHeight: 1.12,
                   letterSpacing: '-0.03em',
                 }}
               >
-                One workflow setup — ₹15,000
+                <span className="sm:whitespace-nowrap">One workflow setup —</span>
+                <TornPriceTag price={formattedPrice} size="lg" />
               </h2>
               <p className="mt-5 font-sans-tight text-[17px] text-[#14161c] leading-[1.45] m-0">
                 For a business with a repetitive enquiry or admin task and a clear place
@@ -107,7 +111,7 @@ export function OfferProcessFaqSection({ onDiscussClick }: OfferProcessFaqSectio
           </div>
 
           {/* Right: Included / Timing / Separate Costs / Readiness Grid */}
-          <div className="lg:w-[56%] grid grid-cols-1 border-t border-l border-[#e6e7ea]">
+          <div className="w-full min-w-0 lg:w-[51%] grid grid-cols-1 border-t border-l border-[#e6e7ea]">
             <div className="border-r border-b border-[#e6e7ea] p-6 sm:p-8 bg-white">
               <h3 className="font-sans-tight font-semibold text-[13px] uppercase tracking-[0.12em] text-[#14161c] mb-4 mt-0">
                 Included

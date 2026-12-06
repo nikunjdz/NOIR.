@@ -1,5 +1,5 @@
 import { useState, useEffect, FormEvent } from 'react';
-import { X, Send, Check } from 'lucide-react';
+import { X, Send, Check, Loader2 } from 'lucide-react';
 
 interface ContactModalProps {
   isOpen: boolean;
@@ -16,6 +16,8 @@ export function ContactModal({
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
   const [workflowNote, setWorkflowNote] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
   // Escape key listener
@@ -33,11 +35,46 @@ export function ContactModal({
 
   const handleClose = () => {
     setSubmitted(false);
+    setSubmitError(null);
     onClose();
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
+    const webhookUrl = import.meta.env.VITE_WORKFLOW_WEBHOOK_URL?.trim();
+
+    if (webhookUrl) {
+      setSubmitting(true);
+      try {
+        const res = await fetch(webhookUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            name: name.trim(),
+            email: email.trim(),
+            company: company.trim(),
+            workflow: workflowNote.trim(),
+            submittedAt: new Date().toISOString(),
+            source: window.location.origin,
+          }),
+        });
+        if (!res.ok) {
+          throw new Error(`Submission failed (${res.status})`);
+        }
+      } catch {
+        setSubmitting(false);
+        setSubmitError(
+          'Could not send your workflow request right now. Please try again in a moment.'
+        );
+        return;
+      }
+      setSubmitting(false);
+    }
+
     setSubmitted(true);
     setName('');
     setEmail('');
@@ -183,12 +220,28 @@ export function ContactModal({
                 information or personal customer records. Use sample details for now.
               </p>
 
+              {submitError && (
+                <p className="m-0 text-[12.5px] text-red-600 font-medium">
+                  {submitError}
+                </p>
+              )}
+
               <button
                 type="submit"
-                className="w-full py-3.5 bg-[#2b8bf2] hover:bg-[#1f78dc] text-white font-sans-tight font-medium text-sm tracking-[-0.01em] border-0 transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer"
+                disabled={submitting}
+                className="w-full py-3.5 bg-[#2b8bf2] hover:bg-[#1f78dc] disabled:opacity-60 text-white font-sans-tight font-medium text-sm tracking-[-0.01em] border-0 transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer"
               >
-                <Send className="w-4 h-4" />
-                <span>Send my workflow</span>
+                {submitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Sending...</span>
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-4 h-4" />
+                    <span>Send my workflow</span>
+                  </>
+                )}
               </button>
             </form>
 

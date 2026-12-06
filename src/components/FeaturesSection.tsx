@@ -23,6 +23,8 @@ import {
 } from 'lucide-react';
 import { ASSETS } from './SkyTearCanvas';
 import { WORKFLOW_DEMOS, OTHER_TOOLS_EXPERIMENTS, type ClientProject } from '../data';
+import { useLocalizedPrice } from '../hooks/useLocalizedPrice';
+import { TornPriceTag } from './TornPriceTag';
 
 interface FeaturesSectionProps {
   onSelectService: () => void;
@@ -169,7 +171,7 @@ function DemoCard({ proj, delay }: { proj: ClientProject; delay: number }) {
   return (
     <div
       data-delay={String(delay)}
-      className="sky-reveal bg-white border-r border-b border-[#e6e7ea] p-6 sm:p-8 flex flex-col justify-between hover:bg-[#f9fafb] transition-colors"
+      className="sky-reveal min-w-0 bg-white border-r border-b border-[#e6e7ea] p-5 sm:p-8 flex flex-col justify-between hover:bg-[#f9fafb] transition-colors break-words"
     >
       <div>
         <div className="flex items-center justify-between gap-2 mb-4">
@@ -237,6 +239,7 @@ function DemoCard({ proj, delay }: { proj: ClientProject; delay: number }) {
 }
 
 export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
+  const { formattedPrice } = useLocalizedPrice();
   const sectionRef = useRef<HTMLElement>(null);
   const imageCardRef = useRef<HTMLDivElement>(null);
   const bgImgRef = useRef<HTMLImageElement>(null);
@@ -308,7 +311,7 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
     const ny = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1;
 
     if (bgImgRef.current) {
-      bgImgRef.current.style.transform = `translate3d(${(-nx * 10).toFixed(2)}px, ${(-ny * 10).toFixed(2)}px, 0) scale(1.05)`;
+      bgImgRef.current.style.transform = `translate3d(${(-nx * 6).toFixed(2)}px, ${(-ny * 6).toFixed(2)}px, 0) scale(1.025)`;
     }
     if (flowCardRef.current) {
       flowCardRef.current.style.transform = `perspective(900px) translate3d(${(nx * 14).toFixed(2)}px, ${(ny * 14).toFixed(2)}px, 0) rotateX(${(-ny * 4).toFixed(2)}deg) rotateY(${(nx * 4).toFixed(2)}deg)`;
@@ -317,7 +320,7 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
 
   const handleImagePointerLeave = () => {
     if (bgImgRef.current) {
-      bgImgRef.current.style.transform = 'translate3d(0, 0, 0) scale(1.05)';
+      bgImgRef.current.style.transform = 'translate3d(0, 0, 0) scale(1)';
     }
     if (flowCardRef.current) {
       flowCardRef.current.style.transform =
@@ -340,22 +343,22 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
       {/* Main 2-column showcase: stack below 860px with image first */}
       <div
         id="capabilities-section"
-        className="flex flex-col-reverse min-[860px]:flex-row items-stretch justify-between gap-10 min-[860px]:gap-12"
+        className="flex flex-col-reverse min-[860px]:flex-row items-start justify-between gap-10 min-[860px]:gap-12"
       >
-        {/* Left Column: Tab bar + Heading + Paragraph + 2x2 Features */}
-        <div className="flex-1 flex flex-col justify-between min-w-0">
+        {/* Left Column: Tab bar + Heading + Paragraph + 2x2 Features (fixed desktop height prevents page jump across tabs) */}
+        <div className="flex-1 flex flex-col justify-between min-w-0 w-full min-[860px]:h-[550px]">
           <div>
-            {/* Solid blue tab bar (up to 640px wide, 52px tall, 6px padding) */}
+            {/* Solid blue tab bar (2x2 on phones, 1x4 sliding bar on sm+) */}
             <div
-              className="sky-reveal relative w-full max-w-[640px] h-[52px] bg-[#2b8bf2] p-[6px] grid grid-cols-4 items-center select-none"
+              className="sky-reveal relative w-full max-w-[640px] h-auto sm:h-[52px] bg-[#2b8bf2] p-[6px] grid grid-cols-2 sm:grid-cols-4 gap-1 sm:gap-0 items-center select-none"
               data-delay="0"
               onMouseEnter={() => setTabHover(true)}
               onMouseLeave={() => setTabHover(false)}
             >
-              {/* Sliding white slab (0.55s cubic-bezier(.2,.8,.2,1)) */}
+              {/* Sliding white slab on sm+ (0.55s cubic-bezier(.2,.8,.2,1)) */}
               <div
                 aria-hidden="true"
-                className="absolute top-[6px] bottom-[6px] left-[6px] bg-white pointer-events-none"
+                className="hidden sm:block absolute top-[6px] bottom-[6px] left-[6px] bg-white pointer-events-none"
                 style={{
                   width: 'calc((100% - 12px) / 4)',
                   transform: `translateX(${activeIdx * 100}%)`,
@@ -370,8 +373,10 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
                     key={t.id}
                     type="button"
                     onClick={() => handleTabClick(i)}
-                    className={`relative z-10 h-full flex items-center justify-center font-sans-tight font-medium text-[11px] sm:text-[13px] tracking-[-0.01em] bg-transparent border-0 cursor-pointer transition-colors duration-300 px-1.5 ${
-                      isActive ? 'text-[#14161c]' : 'text-white hover:text-white/85'
+                    className={`relative z-10 h-[38px] sm:h-full flex items-center justify-center font-sans-tight font-medium text-[12px] sm:text-[13px] tracking-[-0.01em] border-0 cursor-pointer transition-colors duration-300 px-2 ${
+                      isActive
+                        ? 'text-[#14161c] bg-white sm:bg-transparent'
+                        : 'text-white hover:text-white/85 bg-transparent'
                     }`}
                   >
                     <span className="truncate">{t.label}</span>
@@ -395,7 +400,7 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
 
             {/* Heading + Paragraph with blur/drop transition */}
             <div
-              className="sky-reveal mt-10 sm:mt-14 transition-all duration-300"
+              className="sky-reveal mt-6 sm:mt-8 min-h-[210px] min-[860px]:min-h-0 transition-all duration-300"
               data-delay="70"
               style={{
                 filter: textTransitioning ? 'blur(6px)' : 'blur(0px)',
@@ -405,22 +410,20 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
               }}
             >
               <h2
-                className="font-serif-editorial text-[#14161c] m-0"
+                className="font-serif-editorial text-[#14161c] m-0 break-words max-w-full min-[860px]:max-w-[10.5em]"
                 style={{
-                  fontSize: 'clamp(34px, 3.75vw, 54px)',
-                  lineHeight: 1.02,
-                  maxWidth: '9.5em',
+                  fontSize: 'clamp(28px, 3.25vw, 46px)',
+                  lineHeight: 1.04,
                   letterSpacing: '-0.03em',
                 }}
               >
                 {tab.heading}
               </h2>
               <p
-                className="mt-5 text-[#7b7f8a] m-0"
+                className="mt-4 text-[#7b7f8a] m-0 max-w-full min-[860px]:max-w-[30em]"
                 style={{
-                  fontSize: '17.5px',
+                  fontSize: 'clamp(15px, 1.25vw, 16.5px)',
                   lineHeight: 1.5,
-                  maxWidth: '28em',
                 }}
               >
                 {tab.paragraph}
@@ -430,7 +433,7 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
 
           {/* 4 Feature items in 2x2 grid pinned to bottom (1 col below 480px) */}
           <div
-            className="sky-reveal mt-12 min-[860px]:mt-16 grid grid-cols-1 min-[480px]:grid-cols-2 gap-x-8 gap-y-7 max-w-[580px]"
+            className="sky-reveal mt-8 min-[860px]:mt-6 grid grid-cols-1 min-[480px]:grid-cols-2 gap-x-8 gap-y-5 max-w-[580px]"
             data-delay="140"
             style={{
               filter: textTransitioning ? 'blur(6px)' : 'blur(0px)',
@@ -453,25 +456,22 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
           </div>
         </div>
 
-        {/* Right Column: Decorative Image (alt="") + Floating Example Workflow Card */}
+        {/* Right Column: Full Uncropped Decorative Image (alt="") + Floating Example Workflow Card */}
         <div
           ref={imageCardRef}
           onPointerMove={handleImagePointerMove}
           onPointerLeave={handleImagePointerLeave}
           data-delay="100"
-          className="sky-reveal relative w-full min-[860px]:w-[43.5%] shrink-0 overflow-hidden bg-[#dde7f4]"
-          style={{
-            minHeight: 'clamp(340px, 37.5vw, 540px)',
-          }}
+          className="sky-reveal relative w-full min-[860px]:w-[43.5%] shrink-0 overflow-hidden"
         >
           <img
             ref={bgImgRef}
             src={ASSETS.statues}
             alt=""
             crossOrigin="anonymous"
-            className="absolute inset-0 w-full h-full object-cover transition-transform duration-300"
+            className="w-full h-auto block transition-transform duration-300"
             style={{
-              transform: 'translate3d(0, 0, 0) scale(1.05)',
+              transform: 'translate3d(0, 0, 0) scale(1)',
               transitionTimingFunction: 'cubic-bezier(.2, .8, .2, 1)',
             }}
           />
@@ -479,7 +479,7 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
           {/* Floating Glass Example Workflow Card (no fake performance chart) */}
           <div
             ref={flowCardRef}
-            className="absolute top-4 right-4 sm:top-6 sm:right-6 w-[74%] min-[480px]:w-[58%] max-w-[340px] p-2.5 sm:p-3 transition-transform duration-300"
+            className="absolute top-2.5 right-2.5 sm:top-6 sm:right-6 w-[76%] sm:w-[58%] max-w-[340px] p-1.5 sm:p-3 transition-transform duration-300"
             style={{
               background: 'rgba(255, 255, 255, 0.34)',
               backdropFilter: 'blur(14px)',
@@ -489,30 +489,30 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
               transitionTimingFunction: 'cubic-bezier(.2, .8, .2, 1)',
             }}
           >
-            <div className="bg-white rounded-[6px] p-3.5 sm:p-4">
-              <div className="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-[#e6e7ea]">
-                <span className="px-2.5 py-0.5 rounded-full bg-[#2b8bf2] text-white font-sans-tight font-medium text-[11px] leading-tight">
+            <div className="bg-white rounded-[6px] p-2.5 sm:p-4">
+              <div className="flex items-center justify-between gap-2 mb-2 sm:mb-3 pb-1.5 sm:pb-2.5 border-b border-[#e6e7ea]">
+                <span className="px-2 sm:px-2.5 py-0.5 rounded-full bg-[#2b8bf2] text-white font-sans-tight font-medium text-[10px] sm:text-[11px] leading-tight shrink-0">
                   Example workflow
                 </span>
-                <span className="font-sans-tight text-[11px] text-[#7b7f8a] truncate">
+                <span className="font-sans-tight text-[10px] sm:text-[11px] text-[#7b7f8a] truncate">
                   {activeTab.label}
                 </span>
               </div>
 
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-1 sm:gap-2">
                 {activeTab.workflowSteps.map((step, stepIdx) => (
                   <div
                     key={step}
-                    className="flex items-center gap-2.5 px-2.5 py-2 bg-[#f7f8fa] border border-[#e6e7ea] rounded-[4px]"
+                    className="flex items-center gap-2 sm:gap-2.5 px-2 py-1 sm:px-2.5 sm:py-2 bg-[#f7f8fa] border border-[#e6e7ea] rounded-[4px]"
                   >
-                    <span className="w-5 h-5 rounded-full bg-[#2b8bf2]/12 text-[#2b8bf2] font-sans-tight font-semibold text-[11px] inline-flex items-center justify-center shrink-0">
+                    <span className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#2b8bf2]/12 text-[#2b8bf2] font-sans-tight font-semibold text-[10px] sm:text-[11px] inline-flex items-center justify-center shrink-0">
                       {stepIdx + 1}
                     </span>
-                    <span className="font-sans-tight font-medium text-[12.5px] text-[#14161c] leading-snug flex-1">
+                    <span className="font-sans-tight font-medium text-[11px] sm:text-[12.5px] text-[#14161c] leading-snug flex-1 min-w-0 truncate">
                       {step}
                     </span>
                     {stepIdx < activeTab.workflowSteps.length - 1 && (
-                      <ArrowRight className="w-3.5 h-3.5 text-[#7b7f8a] shrink-0" />
+                      <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#7b7f8a] shrink-0" />
                     )}
                   </div>
                 ))}
@@ -577,7 +577,7 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
           {/* Card 6: First-Offer Summary */}
           <div
             data-delay="195"
-            className="sky-reveal bg-[#f6f8fb] border-r border-b border-[#e6e7ea] p-6 sm:p-8 flex flex-col justify-between"
+            className="sky-reveal min-w-0 bg-[#f6f8fb] border-r border-b border-[#e6e7ea] p-5 sm:p-8 flex flex-col justify-between break-words"
           >
             <div>
               <div className="font-sans-tight text-[11px] uppercase tracking-[0.12em] text-[#2b8bf2] font-medium mb-4">
@@ -588,9 +588,10 @@ export function FeaturesSection({ onSelectService }: FeaturesSectionProps) {
               </h4>
               <p className="mt-3 font-sans-tight text-[14.5px] text-[#7b7f8a] leading-[1.55]">
                 Start with one enquiry or admin workflow: one trigger, one destination and
-                agreed test cases. The recommended starter setup is ₹15,000, with delivery
-                targeted within five working days after scope, access and content are
-                ready. Software and usage charges are separate.
+                agreed test cases. The recommended starter setup is{' '}
+                <TornPriceTag price={formattedPrice} size="sm" />
+                , with delivery targeted within five working days after scope, access
+                and content are ready. Software and usage charges are separate.
               </p>
             </div>
             <div className="mt-6 pt-4 border-t border-[#e6e7ea]">

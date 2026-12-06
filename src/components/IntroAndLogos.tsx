@@ -140,7 +140,7 @@ export function HeroIntroCopy({ onContactClick, onExploreDemos, className = '' }
           className="hidden sm:block flex-1 h-[1px] max-w-[340px]"
           style={{ background: 'linear-gradient(to left, #e6e7ea, transparent)' }}
         />
-        <div className="flex items-center gap-3.5 px-4 sm:px-6 shrink-0 flex-wrap justify-center">
+        <div className="flex items-center gap-2.5 sm:gap-3.5 px-2 sm:px-6 max-w-full min-w-0 flex-wrap justify-center">
           <div className="flex items-center -space-x-1.5">
             {stackBadges.map((b, i) => (
               <span
@@ -172,11 +172,11 @@ export function HeroIntroCopy({ onContactClick, onExploreDemos, className = '' }
       <div className="px-4 sm:px-8 text-center">
         <h1
           id="hero-headline"
-          className="font-serif-editorial text-[#14161c] m-0 mx-auto"
+          className="font-serif-editorial text-[#14161c] m-0 mx-auto break-words"
           style={{
-            fontSize: 'clamp(38px, 4.7vw, 68px)',
-            lineHeight: 0.94,
-            letterSpacing: '-0.045em',
+            fontSize: 'clamp(31px, 5vw, 68px)',
+            lineHeight: 0.96,
+            letterSpacing: '-0.04em',
           }}
         >
           <span className="line-mask">

@@ -554,10 +554,12 @@ export function SkyTearCanvas({ mode, onFirstMove, className = '' }: SkyTearCanv
     };
   }, [mode, onFirstMove]);
 
+  const hasPositionClass = /\b(absolute|fixed|sticky)\b/.test(className);
+
   return (
     <div
       ref={containerRef}
-      className={`relative overflow-hidden cursor-crosshair select-none touch-pan-y ${className}`}
+      className={`${hasPositionClass ? '' : 'relative'} overflow-hidden cursor-crosshair select-none touch-pan-y ${className}`}
       style={{
         backgroundImage: `url(${ASSETS.skyPlaceholder})`,
         backgroundSize: 'cover',
