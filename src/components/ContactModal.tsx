@@ -1,6 +1,9 @@
 import { useState, useEffect, FormEvent } from 'react';
 import { X, Send, Check, Loader2 } from 'lucide-react';
 
+const DEFAULT_WORKFLOW_WEBHOOK_URL =
+  'https://hook.eu1.make.com/28cm7e4g83ukpook4r02aqb5duikaz7u';
+
 interface ContactModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -42,38 +45,38 @@ export function ContactModal({
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setSubmitError(null);
-    const webhookUrl = import.meta.env.VITE_WORKFLOW_WEBHOOK_URL?.trim();
+    const webhookUrl =
+      import.meta.env.VITE_WORKFLOW_WEBHOOK_URL?.trim() ||
+      DEFAULT_WORKFLOW_WEBHOOK_URL;
 
-    if (webhookUrl) {
-      setSubmitting(true);
-      try {
-        const res = await fetch(webhookUrl, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
-            name: name.trim(),
-            email: email.trim(),
-            company: company.trim(),
-            workflow: workflowNote.trim(),
-            submittedAt: new Date().toISOString(),
-            source: window.location.origin,
-          }),
-        });
-        if (!res.ok) {
-          throw new Error(`Submission failed (${res.status})`);
-        }
-      } catch {
-        setSubmitting(false);
-        setSubmitError(
-          'Could not send your workflow request right now. Please try again in a moment.'
-        );
-        return;
+    setSubmitting(true);
+    try {
+      const res = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json, text/plain, */*',
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          company: company.trim(),
+          workflow: workflowNote.trim(),
+          submittedAt: new Date().toISOString(),
+          source: window.location.origin,
+        }),
+      });
+      if (!res.ok) {
+        throw new Error(`Submission failed (${res.status})`);
       }
+    } catch {
       setSubmitting(false);
+      setSubmitError(
+        'Could not send your workflow request right now. Please try again in a moment.'
+      );
+      return;
     }
+    setSubmitting(false);
 
     setSubmitted(true);
     setName('');
