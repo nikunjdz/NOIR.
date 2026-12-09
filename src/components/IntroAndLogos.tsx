@@ -29,46 +29,12 @@ function GeminiMark({ className = 'w-5 h-5' }: { className?: string }) {
   );
 }
 
-function WhatsAppMark({ className = 'w-5 h-5' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <path
-        d="M12.2 3a8.8 8.8 0 0 0-7.62 13.2L3.4 20.6l4.52-1.16A8.8 8.8 0 1 0 12.2 3Z"
-        stroke="currentColor"
-        strokeWidth="1.95"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M9.7 8.15c-.22-.42-.44-.43-.64-.44h-.46c-.2 0-.52.08-.78.36-.26.28-.96.94-.96 2.26 0 1.32.96 2.6 1.1 2.78.14.18 1.86 2.94 4.56 4.02 2.24.9 2.7.72 3.18.67.48-.05 1.56-.64 1.78-1.26.22-.62.22-1.15.15-1.26-.07-.11-.25-.18-.52-.31-.27-.13-1.56-.77-1.8-.86-.24-.09-.42-.13-.6.13-.18.26-.69.86-.85 1.04-.16.18-.32.2-.58.07-.26-.13-1.12-.41-2.13-1.32-.79-.7-1.32-1.56-1.48-1.82-.15-.26-.02-.4.11-.53.12-.12.26-.3.39-.45.13-.15.17-.26.26-.44.09-.18.04-.33-.02-.46-.07-.13-.59-1.41-.82-1.92Z"
-        fill="currentColor"
-        transform="translate(0.25, -0.65)"
-      />
-    </svg>
-  );
-}
-
 /** Real ManyChat bold geometric "m" mark */
 function ManyChatMark({ className = 'w-5 h-5' }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
       <path d="M2.2 5.2h9.2v13.6H7.9V9.3H5.7v9.5H2.2V5.2Z" />
       <path d="M11.1 18.8l2-8.2c.9-3.6 2.8-6.4 5.6-6.4 2.3 0 3.4 2 2.9 6.2l-1.1 8.4h-4.7l1.2-7.8c.2-1.4 0-2.1-.5-2.1-.6 0-1.4 1.6-2.2 5.2l-1 4.7h-2.2Z" />
-    </svg>
-  );
-}
-
-/** Groq fast-inference mark */
-function GroqMark({ className = 'w-5 h-5' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <circle cx="12" cy="12" r="8.2" stroke="currentColor" strokeWidth="2.3" />
-      <path
-        d="M12 8.2V12l3.2 2"
-        stroke="currentColor"
-        strokeWidth="2.1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
     </svg>
   );
 }
@@ -101,9 +67,11 @@ export function HeroIntroCopy({ onContactClick, onExploreDemos, className = '' }
 
   const stackBadges = [
     { id: 'n8n', bg: '#fff1f4', color: '#EA4B71', title: 'n8n', Icon: N8nMark },
-    { id: 'wa', bg: '#ecfdf3', color: '#25D366', title: 'WhatsApp', Icon: WhatsAppMark },
+    { id: 'claude', bg: '#fdf2ee', color: '#D97757', title: 'Claude', Icon: ClaudeMark },
     { id: 'gem', bg: '#eef4ff', color: '#4285F4', title: 'Gemini', Icon: GeminiMark },
-    { id: 'groq', bg: '#fff3ef', color: '#F55036', title: 'Groq', Icon: GroqMark },
+    { id: 'grok-bot', bg: '#f3f4f6', color: '#14161c', title: 'Grok Bot', Icon: GrokBotMark },
+    { id: 'openai-dots', bg: '#eefaf6', color: '#10a37f', title: 'OpenAI Dots', Icon: OpenAIDotsMark },
+    { id: 'hermes', bg: '#eef2ff', color: '#4f46e5', title: 'Hermes', Icon: HermesMark },
   ];
 
   return (
