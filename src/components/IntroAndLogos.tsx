@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { ClaudeMark, GrokBotMark, HermesMark, OpenAIDotsMark } from './TechBrandMarks';
 
 /* ── Accurate Monochrome Brand SVG Marks ─────────────────────────────────── */
 
@@ -65,29 +66,6 @@ function GroqMark({ className = 'w-5 h-5' }: { className?: string }) {
         d="M12 8.2V12l3.2 2"
         stroke="currentColor"
         strokeWidth="2.1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function VercelMark({ className = 'w-5 h-5' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 21" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M12 1.5L22.5 19.5H1.5L12 1.5Z" />
-    </svg>
-  );
-}
-
-function NextJsMark({ className = 'w-5 h-5' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.9" />
-      <path
-        d="M8.8 15.8V8.3l8.6 10.7M15.2 8.3v4.8"
-        stroke="currentColor"
-        strokeWidth="1.9"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -236,16 +214,16 @@ export function TechStackStrip({ className = '' }: { className?: string }) {
     Icon?: ({ className }: { className?: string }) => ReactNode;
     wordmarkOnly?: boolean;
   }[] = [
-    // Row 1 — Automation & Messaging
+    // Row 1 — Automation & AI Assistants
     { id: 'n8n', name: 'n8n', Icon: N8nMark },
     { id: 'gemini', name: 'Gemini', Icon: GeminiMark },
-    { id: 'whatsapp', name: 'WhatsApp', Icon: WhatsAppMark },
+    { id: 'claude', name: 'Claude', Icon: ClaudeMark },
     { id: 'manychat', name: 'ManyChat', Icon: ManyChatMark },
-    // Row 2 — Scheduling, Models & Runtime
+    // Row 2 — Scheduling & Autonomous Agents
     { id: 'cal', name: 'Cal.com', wordmarkOnly: true },
-    { id: 'groq', name: 'Groq', Icon: GroqMark },
-    { id: 'vercel', name: 'Vercel', Icon: VercelMark },
-    { id: 'nextjs', name: 'Next.js', Icon: NextJsMark },
+    { id: 'grok-bot', name: 'Grok Bot', Icon: GrokBotMark },
+    { id: 'openai-dots', name: 'OpenAI Dots', Icon: OpenAIDotsMark },
+    { id: 'hermes', name: 'Hermes', Icon: HermesMark },
   ];
 
   return (
@@ -261,24 +239,24 @@ export function TechStackStrip({ className = '' }: { className?: string }) {
           around the task, your existing software and your budget.
         </p>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-9 gap-x-8 sm:gap-x-12 items-center justify-items-center">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-9 gap-x-4 sm:gap-x-12 items-center justify-items-center">
           {techLogos.map(({ id, name, Icon, wordmarkOnly }) => (
-            <div key={id} className="group py-1 px-2 cursor-default">
-              <span className="inline-flex items-center justify-center gap-2.5 text-[#525661] group-hover:text-[#14161c] transition-all duration-200 group-hover:-translate-y-0.5 select-none">
+            <div key={id} className="group py-1 px-1 sm:px-2 cursor-default">
+              <span className="inline-flex items-center justify-center gap-2 sm:gap-2.5 text-[#525661] group-hover:text-[#14161c] transition-all duration-200 group-hover:-translate-y-0.5 select-none whitespace-nowrap">
                 {Icon && (
                   <Icon
                     className={
                       id === 'n8n'
                         ? 'h-[19px] w-auto shrink-0'
-                        : 'w-[21px] h-[21px] shrink-0'
+                        : 'w-[20px] h-[20px] sm:w-[21px] sm:h-[21px] shrink-0'
                     }
                   />
                 )}
                 <span
                   className={`${
                     wordmarkOnly
-                      ? 'font-sans-tight font-bold text-[22px] tracking-[-0.04em]'
-                      : 'font-sans-tight font-semibold text-[19px] tracking-[-0.03em]'
+                      ? 'font-sans-tight font-bold text-[20px] sm:text-[22px] tracking-[-0.04em]'
+                      : 'font-sans-tight font-semibold text-[16.5px] sm:text-[19px] tracking-[-0.03em]'
                   } leading-none`}
                 >
                   {name}
